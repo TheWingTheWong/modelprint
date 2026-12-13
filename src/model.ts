@@ -4,7 +4,7 @@
 import type { ByteSource } from './source.ts';
 import { parseSafetensors, readStRows, type StFile, type StTensor } from './safetensors.ts';
 import { parseGguf, readGgufRows, type GgufFile, type GgufTensor } from './gguf.ts';
-import { TYPE_NAME, isSupported } from './quant.ts';
+import { TYPE_NAME, isSupported, rowBytes } from './quant.ts';
 
 export type Role = 'down' | 'o' | 'v' | 'up' | 'gate';
 
@@ -13,6 +13,8 @@ export interface TensorView {
   cols: number;
   storage: string; // dtype or ggml type name
   read(r0: number, n: number): Promise<Float32Array>;
+  /** Raw stored bytes of rows [r0, r0+n) (GGUF only), for bit-identity checks. */
+  readRaw?(r0: number, n: number): Promise<Uint8Array>;
 }
 
 export interface Model {
@@ -108,6 +110,10 @@ function ggView(f: GgufFile, t: GgufTensor): TensorView {
     read: (r0, n) => {
       if (!isSupported(t.type)) throw new Error(`unsupported quant type ${TYPE_NAME[t.type] ?? t.type} (pick a Q8_0/Q6_K/Q5_K/Q4_K/F16 file)`);
       return readGgufRows(f, t, r0, n);
+    },
+    readRaw: (r0, n) => {
+      const rb = rowBytes(t.type, t.ne[0]);
+      return f.src.read(t.start + r0 * rb, n * rb);
     },
   };
 }

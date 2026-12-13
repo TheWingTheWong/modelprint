@@ -8,9 +8,10 @@ import { identify } from './src/match.ts';
 import { parseDb } from './src/refs.ts';
 import { describe } from './src/report.ts';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 
 async function fpOf(ref: string): Promise<{ label: string; fp: Fingerprint }> {
-  if (/^(\.|\/)/.test(ref) || ref.endsWith('.gguf') && !ref.includes('/') ) {
+  if (existsSync(ref)) {
     const m = await openFile(await fileSource(ref));
     return { label: ref, fp: await fingerprint(m) };
   }
