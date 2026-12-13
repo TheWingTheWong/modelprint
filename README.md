@@ -116,8 +116,11 @@ step-0 initialization: |cosine| < 0.004. A raw-tensor check rules out a row or c
 (`bench/olmo-perm.ts`: best row match 0.114, Gram-matrix cosine 0.004). It is a working model (`bench/olmo-ppl.sh`: perplexity 14.95 vs 15.34 for
 the ingredient-3 final on the same text), so this looks like a different training run published as
 the final checkpoint: anyone who fine-tunes `main` and compares with AllenAI's Instruct, or studies the
-intermediate checkpoints as the history of `main`, is comparing two different models. I have not
-heard from AllenAI about it; there may be an explanation (a re-run published later, say) that the
+intermediate checkpoints as the history of `main`, is comparing two different models. OLMo 2's final
+models are described as a "soup" (an average) of the stage-2 ingredients, but an average of the three
+ingredients would sit near 0.99 with each of them, not at 0.004. The repo's commit history shows the
+weights on `main` have not been replaced since April 2025 (later commits only edit the README). I have
+not heard from AllenAI about it; there may be an explanation (a separate run published as the final checkpoint, say) that the
 branch names don't record. The weights are what they are.
 Reproduce: `node cli.ts compare allenai/OLMo-2-0425-1B allenai/OLMo-2-0425-1B@stage2-ingredient3-step23852-tokens51B allenai/OLMo-2-0425-1B-Instruct`.
 
@@ -199,13 +202,17 @@ bit-identical to my own conversion and became gold. The other 28 are listed in
 `bench/results/accuracy.json` (`goldLog`) with modelprint's verdict on their Q8_0 file where they
 have one. Of the 12 with a Q8_0 file that is not bit-identical: 9 are called derived from the parent
 (the "heretic" and "abliterated" variants of SmolLM2-135M, Qwen2.5-0.5B, TinyLlama, OLMo-2 and
-Llama-3.2-3B, SakanaAI's TinySwallow, and Qwen's own 0.5B and 1.5B GGUFs, as in Findings), 1 has no
-same-shape reference, and 2 are called the same checkpoint as the parent:
-`saidutta69/SmolLM2-360M-Instruct-heretic` and `QuantFactory/Llama3.2-3B-Enigma-GGUF` (a fine-tune by
-name). `modelprint deep` finds the Enigma file within Q8_0 noise of Llama-3.2-3B-Instruct in all 56
-layer slices. So either those uploads contain the parent's weights, or their changes are smaller than
-Q8_0 rounding; from these files nobody can tell which, and modelprint's "same checkpoint" means
-exactly that. They show the limit of the benchmark too: gold files are, by construction, unmodified.
+Llama-3.2-3B, SakanaAI's TinySwallow, Mungert's SmolVLM-500M, and Qwen's own 0.5B and 1.5B GGUFs, as in
+Findings), 1 has no
+same-shape reference, and 2 are called the same checkpoint as the parent at the probes. Both are
+instructive. `saidutta69/SmolLM2-360M-Instruct-heretic`'s Q8_0 file is within Q8_0 noise of the
+parent, but the same repo's F16 file is called derived (distance 3.6e-5 against a 2e-6 noise floor): the
+edit is real and smaller than Q8_0 rounding. `QuantFactory/Llama3.2-3B-Enigma-GGUF` is a LoRA fine-tune
+that only touched `q_proj` and `v_proj`; the fingerprint probes read `o_proj` and `down_proj`, which the
+LoRA left bit-identical, so `id` says "same checkpoint at all probed slices". `modelprint deep`, which
+also reads q and v in every layer, reports the upstream `ValiantLabs/Llama3.2-3B-Enigma` as different
+from Llama-3.2-3B-Instruct in all 56 of its q/v slices and identical in all 56 o/down slices.
+They show the limit of the benchmark too: gold files are, by construction, unmodified.
 
 The per-type breakdown is in `bench/results/tables.md`. Not supported: the ARM-interleaved
 Q4_0_4_4/Q4_0_4_8/Q4_0_8_8 repacks, MXFP4 and the ternary TQ1_0/TQ2_0 types; files in those formats
@@ -278,6 +285,11 @@ consistently across all layers produces a functionally identical model with diff
   fingerprinted from attention output projections and the shared expert (or expert 0); routed experts
   are not read, so a change confined to routed experts (expert pruning, NVFP4 requantization of
   experts) is invisible.
+- The fingerprint probes read `o_proj` and `down_proj` (plus `up`/`v` for re-checks). A LoRA that only
+  touched `q_proj`/`v_proj` leaves those bit-identical, so `id` calls the result the same checkpoint as
+  its base; `modelprint deep` reads q and v in every layer and catches it (see the Enigma example under
+  Benchmark). Treat a "same checkpoint" from `id` as "no change in o/down", and run `deep` before
+  calling two uploads identical.
 - "Same checkpoint" is a probe-level verdict and means *indistinguishable at this file's precision*.
   A fine-tune smaller than the quantization noise of the file cannot be seen in that file by modelprint
   or anyone else; when both files are quantized (FP8 vs NVFP4, GGUF vs GGUF) modelprint says ambiguous
