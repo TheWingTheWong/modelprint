@@ -36,7 +36,46 @@ path. `id` compares against `data/refs.json`; `compare` prints the per-slice cos
 
 ## Findings
 
-{{FINDINGS}}
+### Qwen's official GGUFs are not conversions of Qwen's safetensors
+
+`Qwen/Qwen2.5-0.5B-Instruct-GGUF` is the official llama.cpp release of Qwen2.5-0.5B-Instruct. Its
+`fp16` file should be a lossless copy of the official safetensors. It isn't. After canonicalization it
+sits at cosine 0.9994 from them, 300 times further than quantization to F16 could explain, while
+bartowski's third-party F16 GGUF and my own `convert_hf_to_gguf.py` conversion both match the
+safetensors to 1.0000. Raw tensors differ by per-channel scales (up_proj rows roughly x2,
+down_proj columns roughly x0.24 in layer 3) that do not cancel to a function-preserving
+reparametrization, plus a residual perturbation.
+
+It matters at inference. Scored against logits of the official safetensors on the same text
+(llama.cpp `llama-perplexity --kl-divergence`, 40 x 512 tokens of *Pride and Prejudice*):
+
+| file | mean KL divergence | same top token | perplexity ratio |
+|---|---|---|---|
+| my Q8_0 of the safetensors | 0.00072 | 98.1% | |
+| **Qwen's official fp16 GGUF** | **0.0227** | **90.4%** | 1.028 ± 0.002 |
+| my Q4_K_M of the safetensors | 0.0279 | 89.3% | 1.026 ± 0.003 |
+
+The "fp16" download behaves like a 4-bit quantization of the model it is named after. The same
+0.9994 gap appears for the official 1.5B, 3B and 7B Qwen2.5-Instruct GGUFs, while bartowski's
+conversions of 0.5B and 1.5B match the safetensors exactly. I don't know how Qwen produced these files, and different weights
+are not necessarily worse weights; the point is that they are not the published checkpoint.
+Reproduce: `node cli.ts compare Qwen/Qwen2.5-0.5B-Instruct-GGUF:qwen2.5-0.5b-instruct-fp16.gguf Qwen/Qwen2.5-0.5B-Instruct bartowski/Qwen2.5-0.5B-Instruct-GGUF:Qwen2.5-0.5B-Instruct-f16.gguf`.
+
+### OLMo-2-0425-1B: the default revision is not the end of its published training run
+
+AllenAI publishes OLMo 2 with every intermediate checkpoint as a branch: 195 stage-1 checkpoints and
+three stage-2 "ingredients" of 24 checkpoints each, plus `main`, which the card calls "the final
+checkpoint". modelprint places the Instruct model on the stage-2 ingredient-3 lineage (cosine 0.995),
+and all stage-1 and stage-2 checkpoints tested form one lineage (0.96 to 0.995). `main`, which is what
+`from_pretrained("allenai/OLMo-2-0425-1B")` loads, shares no weights with any of them, nor with the
+step-0 initialization: |cosine| < 0.004. A raw-tensor check rules out a row or column permutation
+(best row match 0.11, Gram-matrix cosine 0.004). It is a working model (perplexity 14.95 vs 15.34 for
+the ingredient-3 final on the same text), so this looks like a different training run published as
+the final checkpoint: anyone who fine-tunes `main` and compares with AllenAI's Instruct, or studies the
+intermediate checkpoints as the history of `main`, is comparing two different models.
+Reproduce: `node cli.ts compare allenai/OLMo-2-0425-1B allenai/OLMo-2-0425-1B@stage2-ingredient3-step23852-tokens51B allenai/OLMo-2-0425-1B-Instruct`.
+
+{{CENSUS_FINDINGS}}
 
 ## How it works
 
