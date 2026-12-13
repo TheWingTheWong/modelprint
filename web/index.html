@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modelprint: what weights is this model really?</title>
+<meta name="description" content="Paste a Hugging Face model or GGUF. modelprint range-reads a few MB of its weights and tells you which checkpoint it descends from.">
+<style>
+  :root { --fg:#16181d; --muted:#6b7280; --line:#e5e7eb; --bg:#fafaf9; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --info:#1d4ed8; --mono: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h1 span { font-family: var(--mono); font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .row { display:flex; gap:8px; flex-wrap: wrap; }
+  input[type=text] { flex: 1 1 420px; font: 15px var(--mono); padding: 10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:white; }
+  select { font: 13px var(--mono); padding: 8px; border:1px solid #cbd5e1; border-radius:8px; max-width: 100%; }
+  button { font: 600 15px system-ui; padding: 10px 18px; border:0; border-radius:8px; background:#111827; color:white; cursor:pointer; }
+  .ex-row { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .ex-row a { color: var(--info); margin-right: 12px; text-decoration: none; border-bottom: 1px dotted; }
+  .local { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  #status { min-height: 22px; margin: 14px 0 6px; color: var(--muted); font-family: var(--mono); font-size: 13px; }
+  .card { background:white; border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .label { font: 600 16px var(--mono); word-break: break-all; }
+  .meta { color: var(--muted); font-size: 13px; margin: 2px 0 12px; }
+  .verdict { font-size: 18px; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; }
+  .verdict code { font: 600 16px var(--mono); }
+  .ok { background:#f0fdf4; color: var(--ok); } .warn { background:#fffbeb; color: var(--warn); } .bad { background:#fef2f2; color: var(--bad); } .info { background:#eff6ff; color: var(--info); } .muted { background:#f3f4f6; color: var(--muted); }
+  table { width:100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th { text-align:left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line); padding: 4px 6px; }
+  td { padding: 5px 6px; border-bottom: 1px solid #f3f4f6; }
+  td a { color: var(--fg); font-family: var(--mono); text-decoration: none; }
+  .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .sha { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .bar { display:inline-block; width: 160px; height: 8px; background:#f3f4f6; border-radius: 4px; overflow:hidden; vertical-align: middle; }
+  .bar span { display:block; height:100%; background:#334155; }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .noise { color: var(--muted); font-size: 12px; margin-top: 10px; font-family: var(--mono); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>modelprint</span></h1>
+  <p class="sub">Which weights is this model really? Paste a Hugging Face repo or GGUF file. Your browser reads a few MB of its weights with HTTP range requests and compares them with pinned reference checkpoints. Nothing is uploaded.</p>
+  <div class="row">
+    <input id="ref" type="text" placeholder="org/model  ·  org/model-GGUF  ·  https://huggingface.co/…/file.gguf" spellcheck="false">
+    <button id="go">Identify</button>
+  </div>
+  <div class="row" style="margin-top:8px"><select id="file" hidden></select></div>
+  <div class="ex-row">try:
+    <a class="ex" href="#" data-ref="bartowski/SmolLM2-135M-Instruct-GGUF" data-file="SmolLM2-135M-Instruct-Q4_K_M.gguf">a third-party Q4_K_M</a>
+    <a class="ex" href="#" data-ref="Qwen/Qwen2.5-0.5B-Instruct-GGUF" data-file="qwen2.5-0.5b-instruct-fp16.gguf">Qwen's own fp16 GGUF</a>
+    <a class="ex" href="#" data-ref="allenai/OLMo-2-0425-1B">OLMo-2-0425-1B (main)</a>
+    <a class="ex" href="#" data-ref="deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B">R1-Distill-Qwen-1.5B</a>
+  </div>
+  <div class="local">or a local file (read in place): <input id="local" type="file" accept=".gguf,.safetensors"></div>
+  <div id="status"></div>
+  <div id="out"></div>
+  <footer>Reference fingerprints are pinned to commit SHAs. <a href="https://github.com/TheWingTheWong/modelprint">Source, method and census</a>.</footer>
+</main>
+<script type="module" src="dist/app.js"></script>
+</body>
+</html>

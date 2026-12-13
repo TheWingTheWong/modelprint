@@ -1,0 +1,19 @@
+// Shard the reference pool by shape signature for the browser: web/refs/index.json + one file per shape.
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { parseDb, serializeDb, type RefEntry } from '../src/refs.ts';
+
+const db = parseDb(await readFile(new URL('../data/refs.json', import.meta.url), 'utf8'));
+const dir = new URL('../web/refs/', import.meta.url);
+await rm(dir, { recursive: true, force: true });
+await mkdir(dir, { recursive: true });
+const by = new Map<string, RefEntry[]>();
+for (const r of db.refs) { const a = by.get(r.fp.sig) ?? []; a.push(r); by.set(r.fp.sig, a); }
+const sigs: Record<string, string> = {};
+for (const [sig, refs] of by) {
+  const f = createHash('sha1').update(sig).digest('hex').slice(0, 12) + '.json';
+  sigs[sig] = f;
+  await writeFile(new URL(f, dir), serializeDb(refs));
+}
+await writeFile(new URL('index.json', dir), JSON.stringify({ count: db.refs.length, sigs }));
+console.log(`${db.refs.length} refs in ${by.size} shape shards`);

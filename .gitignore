@@ -5,4 +5,3 @@ work/
 *.gguf
 *.safetensors
 .DS_Store
-web/dist/

@@ -153,3 +153,19 @@ export class SeqReader {
     return new TextDecoder().decode(await this.bytes(n));
   }
 }
+
+/** Browser File/Blob source: range reads via Blob.slice, nothing is uploaded anywhere. */
+export class BlobSource implements ByteSource {
+  readonly id: string;
+  bytesRead = 0;
+  private blob: Blob;
+  constructor(blob: Blob, id = 'local file') {
+    this.blob = blob;
+    this.id = id;
+  }
+  async read(offset: number, len: number): Promise<Uint8Array> {
+    const out = new Uint8Array(await this.blob.slice(offset, offset + len).arrayBuffer());
+    this.bytesRead += out.length;
+    return out;
+  }
+}

@@ -14,8 +14,7 @@ export function describe(v: Verdict): string[] {
       L.push(`Shares no weights with any of ${v.comparable} same-shape references (best cos ${v.best!.cos.toFixed(3)}, related needs >= 0.1).`);
       break;
     case 'exact':
-      L.push(`Same checkpoint as ${name(v.best!)}: distance ${fmtDist(v.best!.dist)} is within quantization noise (${fmtDist(v.noise)}),`);
-      L.push(`and every related sibling is ruled out by >= ${Number.isFinite(v.z) ? v.z.toFixed(1) : 'inf'} standard errors.`);
+      L.push(`Same checkpoint as ${name(v.best!)}: distance ${fmtDist(v.best!.dist)} is within quantization noise (${fmtDist(v.noise)})${Number.isFinite(v.z) ? `, and every related sibling is ruled out by >= ${v.z.toFixed(1)} standard errors` : ''}.`);
       break;
     case 'ambiguous':
       L.push(`Within quantization noise of ${name(v.best!)}, but cannot be told apart from: ${v.tied.map(name).join(', ')} at this precision.`);
