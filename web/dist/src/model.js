@@ -5,6 +5,7 @@
 import { parseSafetensors, readStRows,                            } from './safetensors.js';
 import { parseGguf, readGgufRows,                                } from './gguf.js';
 import { TYPE_NAME, isSupported, rowBytes } from './quant.js';
+import { readTorchRows,                } from './torchzip.js';
 
                                                       
 
@@ -18,7 +19,7 @@ import { TYPE_NAME, isSupported, rowBytes } from './quant.js';
  
 
                         
-                                 
+                                           
                
                   
                 
@@ -72,6 +73,19 @@ export async function fromSafetensors(files          )                 {
       m.tensors.set(c, stView(f, t));
     }
   }
+  return finish(m, experts);
+}
+
+export async function fromTorch(files             )                 {
+  const m        = { format: 'torch', arch: 'unknown', nLayers: 0, tensors: new Map(), sources: files.map((f) => f.src) };
+  let experts = false;
+  for (const f of files)
+    for (const t of f.tensors.values()) {
+      if (/experts?\./.test(t.name)) experts = true;
+      const c = hfCanon(t.name);
+      if (!c || t.shape.length !== 2) continue;
+      m.tensors.set(c, { rows: t.shape[0], cols: t.shape[1], storage: t.dtype, read: (r0, n) => readTorchRows(f, t.name, r0, n) });
+    }
   return finish(m, experts);
 }
 

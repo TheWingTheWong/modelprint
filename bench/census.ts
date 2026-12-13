@@ -65,8 +65,10 @@ async function pool<T>(items: T[], n: number, fn: (t: T, i: number) => Promise<v
 }
 
 if (mode === 'fetch') {
-  const repos = input.repos as any[];
-  const bases = [...new Set(repos.flatMap((r) => declOf(r).map((d) => d.id)))];
+  const rev = process.env.REVERSE === '1';
+  const repos = rev ? [...input.repos].reverse() : (input.repos as any[]);
+  const bases = [...new Set((input.repos as any[]).flatMap((r) => declOf(r).map((d) => d.id)))];
+  if (rev) bases.reverse();
   const t0 = Date.now();
   let done = 0;
   const tick = async (what: string, r: CachedFp) => {
@@ -79,7 +81,7 @@ if (mode === 'fetch') {
   await appendFile(LOG, `${new Date().toISOString()} fetch complete: ${repos.length} repos, ${bases.length} declared bases\n`);
 }
 
-if (mode === 'report' || mode === 'fetch') {
+if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
   const repos = input.repos as any[];
   const db = parseDb(await readFile(new URL('../data/refs.json', import.meta.url), 'utf8'));
   const fps = new Map<string, CachedFp & { mirror?: { id: string; verified: boolean } }>();

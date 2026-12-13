@@ -23,7 +23,7 @@ export function describe(v         )           {
       L.push(`Looks like a blend: ${(1 - v.merge .alpha).toFixed(2)} x ${name(v.merge .a)} + ${v.merge .alpha.toFixed(2)} x ${name(v.merge .b)} explains ${(v.merge .gain * 100).toFixed(0)}% of the distance to the nearest parent.`);
       break;
     case 'derived':
-      L.push(`Descends from ${name(v.best )} (cos ${v.best .cos.toFixed(4)}, distance ${fmtDist(v.best .dist)} vs quantization noise ${fmtDist(v.noise)}): further trained, not a plain conversion.`);
+      L.push(`Descends from ${name(v.best )} (cos ${v.best .cos.toFixed(4)}, distance ${fmtDist(v.best .dist)} vs quantization noise ${fmtDist(v.noise)}): changed beyond quantization noise (fine-tuned or otherwise edited), so not a plain conversion.`);
       if (v.tied.length) L.push(`Nearest-checkpoint call is not separable from: ${v.tied.map(name).join(', ')}.`);
       break;
   }
