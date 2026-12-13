@@ -26,6 +26,8 @@ export interface Model {
   fileType?: string;
   tensors: Map<string, TensorView>;
   sources: ByteSource[];
+  /** GGUF: number of trailing multi-token-prediction blocks declared in the metadata. */
+  nextn?: number;
   /** Why a model cannot be fingerprinted, if it can't. */
   unsupported?: string;
 }
@@ -129,7 +131,20 @@ export async function fromGguf(f: GgufFile): Promise<Model> {
     if (!c || !(t.ne.length === 2 || (t.ne.length === 3 && c.endsWith('.down_e0')))) continue;
     m.tensors.set(c, ggView(f, t)); // 3-D expert tensors: rows of expert 0 come first
   }
-  return finish(m, experts);
+  finish(m, experts);
+  // GGUF stores multi-token-prediction ("nextn") blocks as extra trailing blk.N; HF keeps them under a
+  // separate mtp.* prefix. Drop them so both formats of one model get the same layer count.
+  const nextn = Number(f.kv.get(`${m.arch}.nextn_predict_layers`) ?? 0);
+  const blocks = Number(f.kv.get(`${m.arch}.block_count`) ?? 0);
+  if (nextn > 0) m.nextn = nextn;
+  if (nextn > 0 && blocks > nextn) dropTrailing(m, blocks - nextn);
+  return m;
+}
+
+/** Keep only layers [0, keep). */
+export function dropTrailing(m: Model, keep: number): void {
+  for (const k of [...m.tensors.keys()]) if (Number(k.slice(1, k.indexOf('.'))) >= keep) m.tensors.delete(k);
+  m.nLayers = Math.min(m.nLayers, keep);
 }
 
 function ggView(f: GgufFile, t: GgufTensor): TensorView {

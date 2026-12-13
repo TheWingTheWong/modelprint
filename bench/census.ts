@@ -100,7 +100,15 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     const primary = decl.find((d) => d.relation !== 'base') ?? decl[0];
     const row: any = { id: r.id, sha: f.sha, kind: r.kind, downloads: r.downloads, file: f.file, quant: f.quant, declared: primary ? `${primary.relation}:${primary.id}` : '', bytesRead: f.fp?.bytesRead ?? 0 };
     rows.push(row);
-    if (!f.fp) { row.category = f.kind === 'adapter' ? 'adapter-only' : 'unsupported'; row.note = f.error ?? f.kind; continue; }
+    if (!f.fp) {
+      row.category = f.kind === 'adapter' ? 'adapter-only' : 'unsupported';
+      row.note = f.error ?? f.kind;
+      const e = row.note as string;
+      row.reason = /HTTP 40[13]/.test(e) ? 'gated or private' : /dtype (U8|U32|I32|I8)/.test(e) ? 'int-packed weights (GPTQ/AWQ/bitsandbytes)'
+        : /no recognizable|no probe/.test(e) ? 'no text-decoder layers (audio/image/ASR model or unknown architecture)' : /mixture-of-experts/.test(e) ? 'MoE without recognizable attention/shared-expert tensors'
+        : /no weight files|\.bin|\.pt/.test(e) ? 'no readable weight files' : /quant type/.test(e) ? 'unsupported GGML type' : 'other';
+      continue;
+    }
     const others = [...poolRefs.values()].filter((p) => p.id !== r.id && p.fp.sig === f.fp!.sig);
     const v = identify(f.fp, others);
     row.match = v.best ? `${v.best.ref.id}@${v.best.ref.sha.slice(0, 7)}` : '';
@@ -137,7 +145,7 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     const [a, b] = await Promise.all([cachedFingerprint(row.id, 'B'), cachedFingerprint(otherId, 'B')]);
     if (a.fp && b.fp) { const c = compare(a.fp, b.fp); row.recheckCos = c.comparable ? +c.median.toFixed(5) : 'n/a'; }
   });
-  const cols = ['id', 'sha', 'kind', 'downloads', 'file', 'quant', 'declared', 'declaredSha', 'category', 'group', 'cosDeclared', 'recheckCos', 'match', 'matchStatus', 'matchCos', 'z', 'bytesRead', 'note'];
+  const cols = ['id', 'sha', 'kind', 'downloads', 'file', 'quant', 'declared', 'declaredSha', 'category', 'reason', 'group', 'cosDeclared', 'recheckCos', 'match', 'matchStatus', 'matchCos', 'z', 'bytesRead', 'note'];
   const esc = (v: unknown) => { const s = v === undefined ? '' : String(typeof v === 'number' && !Number.isInteger(v) ? +v.toFixed(5) : v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   await writeFile(new URL('census.csv', RES), [cols.join(','), ...rows.map((x) => cols.map((c) => esc(x[c])).join(','))].join('\n') + '\n');
   const count = (pred: (x: any) => boolean) => rows.filter(pred).length;
@@ -146,6 +154,7 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     input: { created: input.created, repos: repos.length },
     categories: Object.fromEntries(cats.map((c) => [c, count((x) => x.category === c)])),
     byGroup: Object.fromEntries(['repack', 'fine-tune'].map((g) => [g, Object.fromEntries(cats.map((c) => [c, count((x) => x.group === g && x.category === c)]).filter(([, n]) => n))])),
+    unsupportedReasons: Object.fromEntries([...new Set(rows.filter((x) => x.reason).map((x) => x.reason))].map((r) => [r, count((x) => x.reason === r)])),
     medianMB: (() => { const b = rows.filter((x) => x.bytesRead).map((x) => x.bytesRead / 1e6).sort((a, b) => a - b); return { p10: b[Math.floor(b.length * 0.1)], p50: b[b.length >> 1], p90: b[Math.floor(b.length * 0.9)], max: b[b.length - 1] }; })(),
     declaredBaseCoverage: { declared: count((x) => x.declared), baseFingerprinted: count((x) => x.declared && x.category !== 'unverifiable') },
   };

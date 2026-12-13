@@ -3,7 +3,7 @@
 import { HttpSource, type ByteSource, type HttpOptions } from './source.ts';
 import { parseSafetensors } from './safetensors.ts';
 import { parseGguf } from './gguf.ts';
-import { fromGguf, fromSafetensors, fromTorch, type Model, type TensorView } from './model.ts';
+import { fromGguf, fromSafetensors, fromTorch, dropTrailing, type Model, type TensorView } from './model.ts';
 import { parseTorchZip } from './torchzip.ts';
 
 export const HUB = 'https://huggingface.co';
@@ -146,7 +146,13 @@ export async function openRepo(id: string, rev = 'main', o: HubOptions = {}, fil
     model = ms[0];
     for (const m of ms.slice(1)) for (const [k, v] of m.tensors) model.tensors.set(k, v as TensorView);
     model.sources = srcs;
-    if (ms.length > 1) { delete model.unsupported; model.nLayers = Math.max(...ms.map((m) => m.nLayers)); if (!model.tensors.size) model.unsupported = ms[0].unsupported; }
+    if (ms.length > 1) {
+      delete model.unsupported;
+      model.nLayers = Math.max(...ms.map((m) => m.nLayers));
+      const blocks = Number(parsed[0].kv.get(`${model.arch}.block_count`) ?? 0);
+      if (model.nextn && blocks > model.nextn) dropTrailing(model, blocks - model.nextn);
+      if (!model.tensors.size) model.unsupported = ms[0].unsupported;
+    }
   } else if (pick.kind === 'torch') {
     const sizes = pick.files.map((f) => { const s = info.siblings.find((x) => x.rfilename === f); return s?.lfs?.size ?? s?.size; });
     model = await fromTorch(await pool(srcs.map((s, i) => [s, sizes[i]] as const), 4, ([s, n]) => parseTorchZip(s, n)));

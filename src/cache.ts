@@ -5,7 +5,7 @@ import { fingerprint, type Fingerprint, type ProbeSet } from './fingerprint.ts';
 import { fromJSON, toJSON } from './fpio.ts';
 
 const DIR = new URL('../.cache/fp/', import.meta.url);
-const CACHE_V = 2; // bump to retry cached errors after adding format/architecture support
+const CACHE_V = 3; // bump to retry cached errors after adding format/architecture support
 
 export interface CachedFp { ref: string; id: string; sha: string; file?: string; quant?: string; declared: { relation: string; id: string }[]; fp?: Fingerprint; error?: string; kind: string }
 
@@ -17,6 +17,7 @@ export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promi
   try {
     const j = JSON.parse(await readFile(path, 'utf8'));
     if (j.error && (j.v ?? 1) < CACHE_V) throw new Error('stale error from an older version');
+    if (j.kind === 'gguf' && (j.v ?? 1) < 3) throw new Error('stale: GGUF layer count now excludes nextn blocks');
     if (j.fp) j.fp = fromJSON(j.fp);
     return j;
   } catch {}
