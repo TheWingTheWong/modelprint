@@ -5,6 +5,7 @@ import type { ByteSource } from './source.ts';
 import { parseSafetensors, readStRows, type StFile, type StTensor } from './safetensors.ts';
 import { parseGguf, readGgufRows, type GgufFile, type GgufTensor } from './gguf.ts';
 import { TYPE_NAME, isSupported, rowBytes } from './quant.ts';
+import { readTorchRows, type TorchFile } from './torchzip.ts';
 
 export type Role = 'down' | 'o' | 'v' | 'up' | 'gate';
 
@@ -18,7 +19,7 @@ export interface TensorView {
 }
 
 export interface Model {
-  format: 'gguf' | 'safetensors';
+  format: 'gguf' | 'safetensors' | 'torch';
   arch: string;
   nLayers: number;
   name?: string;
@@ -72,6 +73,19 @@ export async function fromSafetensors(files: StFile[]): Promise<Model> {
       m.tensors.set(c, stView(f, t));
     }
   }
+  return finish(m, experts);
+}
+
+export async function fromTorch(files: TorchFile[]): Promise<Model> {
+  const m: Model = { format: 'torch', arch: 'unknown', nLayers: 0, tensors: new Map(), sources: files.map((f) => f.src) };
+  let experts = false;
+  for (const f of files)
+    for (const t of f.tensors.values()) {
+      if (/experts?\./.test(t.name)) experts = true;
+      const c = hfCanon(t.name);
+      if (!c || t.shape.length !== 2) continue;
+      m.tensors.set(c, { rows: t.shape[0], cols: t.shape[1], storage: t.dtype, read: (r0, n) => readTorchRows(f, t.name, r0, n) });
+    }
   return finish(m, experts);
 }
 

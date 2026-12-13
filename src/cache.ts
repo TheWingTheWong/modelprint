@@ -15,6 +15,7 @@ export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promi
   const path = new URL(encodeURIComponent(key) + '.json', DIR);
   try {
     const j = JSON.parse(await readFile(path, 'utf8'));
+    if (j.error && /pickle-only/.test(j.error)) throw new Error('stale: .bin now supported');
     if (j.fp) j.fp = fromJSON(j.fp);
     return j;
   } catch {}
@@ -22,7 +23,7 @@ export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promi
   let out: CachedFp;
   try {
     r = await openRepo(id, rev, { token: process.env.HF_TOKEN }, file);
-    const base = { ref, id: r.info.id, sha: r.info.sha, declared: r.info.declared, kind: r.pick.kind, file: r.pick.kind === 'gguf' || r.pick.kind === 'safetensors' ? r.pick.files[0] : undefined, quant: r.pick.kind === 'gguf' ? r.pick.quant : undefined };
+    const base = { ref, id: r.info.id, sha: r.info.sha, declared: r.info.declared, kind: r.pick.kind, file: 'files' in r.pick ? r.pick.files[0] : undefined, quant: r.pick.kind === 'gguf' ? r.pick.quant : undefined };
     if (!r.model) out = { ...base, error: r.pick.kind === 'none' ? r.pick.reason : r.pick.kind };
     else if (r.model.unsupported) out = { ...base, error: r.model.unsupported };
     else out = { ...base, fp: await fingerprint(r.model, set) };

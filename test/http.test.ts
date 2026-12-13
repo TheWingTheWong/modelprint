@@ -34,13 +34,14 @@ test('HttpSource: ranges, servers that ignore Range, retry on 503, no retry on 4
   }
 });
 
-test('pickFiles prefers F16/Q8_0 GGUF, groups split files, detects adapters and pickle-only repos', () => {
+test('pickFiles prefers F16/Q8_0 GGUF, groups split files, reads torch .bin repos, detects adapters', () => {
   const s = (n: string[]) => n.map((rfilename) => ({ rfilename }));
   assert.deepEqual(pickFiles(s(['m-Q4_K_M.gguf', 'm-Q8_0.gguf', 'm-IQ2_XS.gguf', 'mmproj-F16.gguf'])), { kind: 'gguf', files: ['m-Q8_0.gguf'], quant: 'Q8_0' });
   assert.deepEqual(pickFiles(s(['x/m-Q4_K_M-00002-of-00002.gguf', 'x/m-Q4_K_M-00001-of-00002.gguf'])), { kind: 'gguf', files: ['x/m-Q4_K_M-00001-of-00002.gguf', 'x/m-Q4_K_M-00002-of-00002.gguf'], quant: 'Q4_K_M' });
   assert.deepEqual(pickFiles(s(['adapter_model.safetensors', 'adapter_config.json'])), { kind: 'adapter' });
   assert.deepEqual(pickFiles(s(['model-00002-of-00002.safetensors', 'model-00001-of-00002.safetensors'])), { kind: 'safetensors', files: ['model-00001-of-00002.safetensors', 'model-00002-of-00002.safetensors'] });
-  assert.equal(pickFiles(s(['pytorch_model.bin'])).kind, 'none');
+  assert.deepEqual(pickFiles(s(['pytorch_model.bin'])), { kind: 'torch', files: ['pytorch_model.bin'] });
+  assert.equal(pickFiles(s(['weights.pt'])).kind, 'none');
 });
 
 test('parseRef understands ids, revisions, files and URLs', () => {

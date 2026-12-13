@@ -3,7 +3,8 @@
 import { HttpSource, type ByteSource, type HttpOptions } from './source.ts';
 import { parseSafetensors } from './safetensors.ts';
 import { parseGguf } from './gguf.ts';
-import { fromGguf, fromSafetensors, type Model, type TensorView } from './model.ts';
+import { fromGguf, fromSafetensors, fromTorch, type Model, type TensorView } from './model.ts';
+import { parseTorchZip } from './torchzip.ts';
 
 export const HUB = 'https://huggingface.co';
 
@@ -73,6 +74,7 @@ function ggufRank(name: string): number {
 export type Pick =
   | { kind: 'gguf'; files: string[]; quant: string }
   | { kind: 'safetensors'; files: string[] }
+  | { kind: 'torch'; files: string[] }
   | { kind: 'adapter' }
   | { kind: 'none'; reason: string };
 
@@ -100,7 +102,9 @@ export function pickFiles(siblings: Sibling[]): Pick {
     return { kind: 'gguf', files: stems.get(best)!.sort(), quant: r < 99 ? GGUF_PREF[r] : 'unknown' };
   }
   if (names.includes('adapter_model.bin')) return { kind: 'adapter' };
-  if (names.some((n) => n.endsWith('.bin') || n.endsWith('.pt'))) return { kind: 'none', reason: 'pickle-only weights (.bin), not range-readable safely' };
+  const bins = names.filter((n) => /^pytorch_model(-\d{5}-of-\d{5})?\.bin$/.test(n));
+  if (bins.length) return { kind: 'torch', files: bins.sort() };
+  if (names.some((n) => n.endsWith('.bin') || n.endsWith('.pt'))) return { kind: 'none', reason: 'unrecognized .bin/.pt layout' };
   return { kind: 'none', reason: 'no weight files' };
 }
 
@@ -132,6 +136,9 @@ export async function openRepo(id: string, rev = 'main', o: HubOptions = {}, fil
     for (const m of ms.slice(1)) for (const [k, v] of m.tensors) model.tensors.set(k, v as TensorView);
     model.sources = srcs;
     if (ms.length > 1) { delete model.unsupported; model.nLayers = Math.max(...ms.map((m) => m.nLayers)); if (!model.tensors.size) model.unsupported = ms[0].unsupported; }
+  } else if (pick.kind === 'torch') {
+    const sizes = pick.files.map((f) => { const s = info.siblings.find((x) => x.rfilename === f); return s?.lfs?.size ?? s?.size; });
+    model = await fromTorch(await pool(srcs.map((s, i) => [s, sizes[i]] as const), 4, ([s, n]) => parseTorchZip(s, n)));
   } else {
     model = await fromSafetensors(await pool(srcs, 4, parseSafetensors));
   }
