@@ -1,0 +1,3 @@
+main@a1847df vs Instruct@48d788e, layer 8 o_proj (2048x2048)
+row-permutation test: best |cos| per Instruct row: median 0.081, max 0.114 (a permuted copy would give 1.000)
+column-permutation test: Gram off-diagonal cosine 0.004 (a column-permuted copy would give 1.000)

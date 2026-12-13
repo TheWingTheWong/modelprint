@@ -35,7 +35,7 @@ export async function cachedFingerprint(ref: string, set: ProbeSet = 'A', refres
     out = { ref, id, sha: r?.info.sha ?? rev, declared: r?.info.declared ?? [], kind: 'error', error: String((e as Error).message ?? e) };
   }
   // only cache pinned-content results (errors that look transient are not cached)
-  if (!(out.error && /HTTP (429|5\d\d)|fetch failed|ECONN|timeout/i.test(out.error)))
+  if (!(out.error && /(HTTP|API) (429|5\d\d)|fetch failed|ECONN|timeout/i.test(out.error)))
     await writeFile(path, JSON.stringify({ ...out, v: CACHE_V, fp: out.fp ? toJSON(out.fp) : undefined }));
   return out;
 }

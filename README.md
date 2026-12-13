@@ -8,20 +8,24 @@ that survives quantization and rescaling, and compares them with reference check
 commit SHAs. It runs as a zero-dependency Node CLI and in the browser
 (**[live demo](https://thewingthewong.github.io/modelprint/web/)**), straight from the Hugging Face CDN.
 
-Model cards say what a model is; nothing on the Hub checks it. That matters more this week, with
-open weights being mirrored to ModelScope, OpenFace and torrents ahead of the US TRACE Act debate:
-a mirror, a quant or a "fine-tune" is only as trustworthy as the claim on its card.
+Model cards say what a model is; nothing on the Hub checks it. The base-model tree you see on a
+Hugging Face page is whatever the uploader typed. With open weights now copied between the Hub,
+ModelScope and community archives, a quant, a mirror or a "fine-tune" is only as trustworthy as that
+claim, and checking it should not require downloading 15 GB.
 
 What it measured, every number from a script in `bench/` with its output in `bench/results/`:
 
 - **Exact checkpoint, through quantization.** On 591 third-party GGUF files whose parent I verified
   independently (their Q8_0 probe rows are bit-identical to my own conversion of the parent), it names
-  the exact parent checkpoint for 579 and abstains on 12 (1- and 2-bit quants of Qwen2.5-1.5B-Instruct,
-  whose base and Instruct differ by only 1e-4). Zero wrong calls. On the held-out families (Llama-3.2,
+  the exact parent checkpoint for 579 and says "ambiguous" on 12 (1- to 3-bit quants of
+  Qwen2.5-1.5B-Instruct, whose base and Instruct differ by only 1e-4). Zero wrong calls; 30 more files
+  in unsupported layouts are reported separately. On the held-out families (Llama-3.2,
   TinyLlama, OLMo-2, Pythia) it is 335 of 335. My own 90 quantizations of 9 parents, F16 to Q2_K: 90 of 90.
-- **No false lineage.** 206 pairs of independently trained models with identical shapes (186 held out,
-  mostly EleutherAI's PolyPythia seeds) all land within |cos| 0.034 of zero; the most distant
-  documented parent/child pair is at 0.29.
+- **No false lineage between independent runs.** 206 pairs of independently trained models with
+  identical shapes (186 held out, mostly EleutherAI's PolyPythia seeds) all land within |cos| 0.034
+  of zero; the most distant documented parent/child pair is at 0.29. Runs that share only their
+  initialization or only their data order with another land at 0.10 to 0.15, just above the 0.1
+  "related" threshold, so a weak related verdict means shared training history, not copied weights.
 - **A census of the 1,971 most-downloaded Hub repos**, median 3.1 MB read per repo, compared with
   what each card declares. Among its findings: a model whose card calls it "a proprietary large
   language model developed exclusively by XCurOS" is byte-for-byte Qwen2.5-7B-Instruct; Qwen's own
@@ -62,27 +66,14 @@ every layer's attention-output and down projections and is what backs every "ide
 
 ## Findings
 
-### A "proprietary" model that is Qwen2.5-7B-Instruct, byte for byte
-
-`XCurOS/XCurOS0.1-8B-Instruct` (34,811 downloads, license "other") is described on its card as "a
-proprietary large language model developed exclusively by XCurOS". The card never mentions Qwen.
-modelprint calls it the same checkpoint as `Qwen/Qwen2.5-7B-Instruct` from 8.7 MB of reads, and the
-deep check finds distance exactly 0 in all 56 layer slices. The Hub's own metadata settles it: the
-four weight files have the same SHA-256 as Qwen's four files
-(`a1333e62…`, `f5d25a27…`, `8efdec4c…`, `1a72d403…`). The only change is in `config.json`, where the
-architecture is renamed `XCurOSForCausalLM`. Qwen2.5-7B-Instruct is Apache-2.0, which allows
-redistribution with attribution and the license notice; neither is on the card.
-Reproduce: `node cli.ts deep XCurOS/XCurOS0.1-8B-Instruct Qwen/Qwen2.5-7B-Instruct`.
-
 ### Qwen's official GGUFs are not conversions of Qwen's safetensors
 
 `Qwen/Qwen2.5-0.5B-Instruct-GGUF` is the official llama.cpp release of Qwen2.5-0.5B-Instruct. Its
 `fp16` file should be a lossless copy of the official safetensors. It isn't. After canonicalization it
 sits at cosine 0.9994 from them, 300 times further than quantization to F16 could explain, while
 bartowski's third-party F16 GGUF and my own `convert_hf_to_gguf.py` conversion both match the
-safetensors to 1.0000. Raw tensors differ by per-channel scales (up_proj rows roughly x2,
-down_proj columns roughly x0.24 in layer 3) that do not cancel to a function-preserving
-reparametrization, plus a residual perturbation.
+safetensors to 1.0000. In raw form the tensors also differ by per-channel
+scales; canonicalization removes those, and what is left is still 300 times the noise floor.
 
 It matters at inference. Scored against logits of the official safetensors on the same text
 (llama.cpp `llama-perplexity --kl-divergence`, 40 x 512 tokens of *Pride and Prejudice*):
@@ -97,7 +88,21 @@ The "fp16" download behaves like a 4-bit quantization of the model it is named a
 0.9994 gap appears for the official 1.5B, 3B and 7B Qwen2.5-Instruct GGUFs, while bartowski's
 conversions of 0.5B and 1.5B match the safetensors exactly. I don't know how Qwen produced these files, and different weights
 are not necessarily worse weights; the point is that they are not the published checkpoint.
-Reproduce: `node cli.ts compare Qwen/Qwen2.5-0.5B-Instruct-GGUF:qwen2.5-0.5b-instruct-fp16.gguf Qwen/Qwen2.5-0.5B-Instruct bartowski/Qwen2.5-0.5B-Instruct-GGUF:Qwen2.5-0.5B-Instruct-f16.gguf`.
+The table is `bench/qwen-kl.sh`, output in `bench/results/qwen-kl.txt`.
+Reproduce the weight comparison: `node cli.ts compare Qwen/Qwen2.5-0.5B-Instruct-GGUF:qwen2.5-0.5b-instruct-fp16.gguf Qwen/Qwen2.5-0.5B-Instruct bartowski/Qwen2.5-0.5B-Instruct-GGUF:Qwen2.5-0.5B-Instruct-f16.gguf`.
+
+### A "proprietary" model that is Qwen2.5-7B-Instruct, byte for byte
+
+`XCurOS/XCurOS0.1-8B-Instruct` (34,811 downloads, license "other") is described on its card as "a
+proprietary large language model developed exclusively by XCurOS". The card never mentions Qwen.
+modelprint calls it the same checkpoint as `Qwen/Qwen2.5-7B-Instruct` from 8.7 MB of reads, and the
+deep check finds distance exactly 0 in all 56 layer slices. The Hub's own metadata settles it: the
+four weight files have the same SHA-256 as Qwen's four files
+(`a1333e62…`, `f5d25a27…`, `8efdec4c…`, `1a72d403…`). The only change is in `config.json`, where the
+architecture is renamed `XCurOSForCausalLM`. Nothing on the card points to Qwen; the census found it
+from the weights alone, and the hashes only become useful once you know which repo to compare against. Qwen2.5-7B-Instruct is Apache-2.0, which allows
+redistribution with attribution and the license notice; neither is on the card.
+Reproduce: `node cli.ts deep XCurOS/XCurOS0.1-8B-Instruct Qwen/Qwen2.5-7B-Instruct`.
 
 ### OLMo-2-0425-1B: the default revision is not the end of its published training run
 
@@ -107,10 +112,12 @@ checkpoint". modelprint places the Instruct model on the stage-2 ingredient-3 li
 and all stage-1 and stage-2 checkpoints tested form one lineage (0.96 to 0.995). `main`, which is what
 `from_pretrained("allenai/OLMo-2-0425-1B")` loads, shares no weights with any of them, nor with the
 step-0 initialization: |cosine| < 0.004. A raw-tensor check rules out a row or column permutation
-(best row match 0.11, Gram-matrix cosine 0.004). It is a working model (perplexity 14.95 vs 15.34 for
+(`bench/olmo-perm.ts`: best row match 0.114, Gram-matrix cosine 0.004). It is a working model (`bench/olmo-ppl.sh`: perplexity 14.95 vs 15.34 for
 the ingredient-3 final on the same text), so this looks like a different training run published as
 the final checkpoint: anyone who fine-tunes `main` and compares with AllenAI's Instruct, or studies the
-intermediate checkpoints as the history of `main`, is comparing two different models.
+intermediate checkpoints as the history of `main`, is comparing two different models. I have not
+heard from AllenAI about it; there may be an explanation (a re-run published later, say) that the
+branch names don't record. The weights are what they are.
 Reproduce: `node cli.ts compare allenai/OLMo-2-0425-1B allenai/OLMo-2-0425-1B@stage2-ingredient3-step23852-tokens51B allenai/OLMo-2-0425-1B-Instruct`.
 
 ## How it works
@@ -123,7 +130,7 @@ alone: llama.cpp permutes Q and K for RoPE, fine-tunes resize embeddings, but no
 3.1 MB per repo.
 
 **Formats.** GGUF headers are parsed incrementally over ranges, skipping the multi-megabyte tokenizer
-arrays. All nineteen llama.cpp block formats in use for weights (Q8_0, Q4_0/1, Q5_0/1, Q2_K..Q6_K, and
+arrays. Nineteen llama.cpp block formats (Q8_0, Q4_0/1, Q5_0/1, Q2_K..Q6_K, and
 the codebook formats IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S, IQ4_NL, IQ4_XS) are
 dequantized by code written for this project and tested bit for bit against gguf-py on randomized
 blocks. safetensors (BF16/F16/F32, sharded) is trivial. PyTorch `.bin` files are zip
@@ -166,27 +173,38 @@ before the test families were scored.
 | own quants, held-out families | 50 | 50 | 0 | 0 | exact parent checkpoint |
 | third-party gold, tuning | 256 | 244 | 12 | 0 | exact parent checkpoint |
 | third-party gold, held-out | 335 | 335 | 0 | 0 | exact parent checkpoint |
-| vendor lineage, tuning | 16 | 15 | 1 | 0 | nearest = documented parent |
-| vendor lineage, held-out | 7 | 4 | 3 | 0 | nearest = documented parent |
+| vendor lineage, tuning | 16 | 15 | 0 | 1 | nearest = documented parent |
+| vendor lineage, held-out | 7 | 4 | 0 | 3 | nearest = documented parent |
 | independent runs, tuning | 18 | 18 | 0 | 0 | "unrelated" |
 | independent runs, held-out | 50 | 50 | 0 | 0 | "unrelated" |
 
-"Safe abstain" means the verdict was *ambiguous* (siblings not separable at that precision) or, for
-lineage, the right family but a different nearest checkpoint; it is never a wrong answer. The 12 gold
-abstentions are IQ1/IQ2 files of Qwen2.5-1.5B-Instruct. The lineage misses are honest: OLMo-2's stage-2
-ingredients 1 and 2 are each closer to their sibling ingredient than to the stage-1 checkpoint they
-were both trained from, and DeepSeek-R1-Distill is nearest to Qwen2.5-Math-1.5B-Instruct rather than
-the Math base. Gold labels: of 71 third-party GGUF repos declaring one of my 9 parents, 43 had a Q8_0
-file bit-identical to my own conversion and became gold; the other 28 (mostly "heretic"/"abliterated"
-variants that tag themselves as quantizations) were excluded, not scored.
+"Safe abstain" means the verdict was *ambiguous*: modelprint said it could not separate two siblings at
+that precision. The 12 are 1- to 3-bit files (IQ1, IQ2, IQ3_XXS, Q2_K_S) of Qwen2.5-1.5B-Instruct,
+whose base and Instruct differ by only 1e-4. Another 30 gold files were not scored and are counted
+separately: 27 use the ARM-interleaved Q4_0_4_4/4_8/8_8 layouts modelprint does not read, and 3 still
+hit Hugging Face rate limits after retries.
 
-Every GGML type is covered; the per-type breakdown is in `bench/results/tables.md` (Q2_K 50/50,
-Q4_K_M 58/58, IQ4_XS 31/31, IQ2_XXS 6/7 with the miss an abstention).
+The lineage rows count a wrong nearest checkpoint as wrong. All 23 land in the right family; 4 name the
+wrong nearest checkpoint: Qwen2.5-Math-1.5B is nearest to Qwen2.5-1.5B-Instruct rather than the base
+it was trained from, and each of OLMo-2's three stage-2 ingredients is nearer to a sibling ingredient
+than to the stage-1 checkpoint all three started from. Nearest is not the same as parent when
+siblings share most of their training.
+
+Gold labels: of 71 third-party GGUF repos declaring one of my 9 parents, 43 had a Q8_0 file
+bit-identical to my own conversion and became gold. The other 28 are listed in
+`bench/results/accuracy.json` (`goldLog`) with modelprint's verdict on their Q8_0 file where they
+have one: the "heretic" and "abliterated" variants come out as derived from the parent, SakanaAI's
+TinySwallow as derived from Qwen2.5-1.5B-Instruct, and Qwen's own 0.5B and 1.5B GGUFs as derived, as
+in Findings.
+
+The per-type breakdown is in `bench/results/tables.md`. Not supported: the ARM-interleaved
+Q4_0_4_4/Q4_0_4_8/Q4_0_8_8 repacks, MXFP4 and the ternary TQ1_0/TQ2_0 types; files in those formats
+are counted as unsupported in every table, never silently dropped.
 
 One caveat the data forced: PolyPythia runs that share *either* the initialization *or* the data order
 with `pythia-160m` (its `data-seed` and `weight-seed` variants) land at cosine 0.10 to 0.15, right at
 the threshold. A weak "related" verdict (cosine below about 0.2) therefore means shared training
-history, not necessarily copied weights; every finding below is at 0.99 or above.
+history, not necessarily copied weights; every finding in this README is at 0.99 or above.
 
 ![own quantizations](assets/siblings.svg)
 
@@ -198,7 +216,8 @@ history, not necessarily copied weights; every finding below is at 0.99 or above
 `bench/census-input.json`: the 1,000 most-downloaded GGUF repos and the 1,000 most-downloaded
 text-generation safetensors repos on the Hub at 2026-12-13 10:03 UTC (1,971 after de-duplication).
 
-Of the 1,971 repos, 1,321 could be fingerprinted and compared; the rest are counted, not dropped.
+Of the 1,971 repos, 1,256 were fingerprinted and compared (31 of them the curated references); the
+other 715 are counted below, not dropped.
 
 | what the card declares | checked | verdict |
 |---|---|---|
@@ -212,16 +231,19 @@ int packs; 55 gated or private; 43 MoE layouts without recognizable tensors; 53 
 declared base could not be read, 34 whose declared base has a different shape (distilled from a teacher,
 or pruned), 1 adapter-only.
 
-Six probes are enough to say "related" but not enough to say "identical": an abliteration that only
-touches some layers can sit between them. So every "identical" claim was re-checked with
-`modelprint deep`, which reads every layer's attention-output and down projections
-(`node bench/audit.ts`, results in `bench/results/audit.csv`, 630 MB read for 40 pairs). Of the 40
-most-downloaded candidates, **22 are identical in every layer and 18 are not**: the "uncensored" and
-"abliterated" Qwen4-35B-A3B uploads that looked identical at the probes differ from the base in 2 to
-10 layer slices, exactly the localized edits those recipes make. Most of the 22 are benign: mirrors
-(unsloth, NousResearch), official GGUFs of embedding models, Z-Image-Turbo carrying Qwen3-4B as its
-text encoder, and Olmo-3-7B-Think, whose RL stage moved its weights by only 3e-6 from the DPO
-checkpoint. One is not benign; see the next section.
+The 41 / 15 / 101 "within noise" counts above are probe-level: six probes are enough to say "related"
+but not "identical", because an abliteration that touches only some layers can sit between them. So
+the most-downloaded 40 of the 84 candidate "identical" pairs (test fixtures and placeholders
+excluded) were re-checked with `modelprint deep`, which reads every layer's attention-output and down
+projections (`node bench/audit.ts`, `bench/results/audit.csv`, 721 MB read). **16 are bit-identical in
+every layer, 4 are within quantization noise in every layer, and 20 differ in some layers.** The 20 are
+mostly "uncensored"/"abliterated" uploads that looked identical at the probes and differ from their
+base in 2 to 17 layer slices, which is what those recipes do. Almost all of the 20 that hold up are
+benign: mirrors (unsloth, NousResearch, PrimeIntellect), official GGUFs of Qwen's embedding models,
+Z-Image-Turbo carrying Qwen3-4B as its text encoder, an audio model carrying Qwen3-1.7B, and
+Olmo-3-7B-Think, whose RL stage moved its weights by only 3e-6 from the DPO checkpoint. For
+mixture-of-experts models the deep check covers attention and the shared expert, not routed experts.
+One of the 16 is not benign: `XCurOS/XCurOS0.1-8B-Instruct`, in Findings above.
 
 Per-repo verdicts with pinned SHAs: `bench/results/census.csv`. Reproduce any row with
 `node cli.ts compare <repo>@<sha> <declared>@<sha>` and `node cli.ts deep <repo> <declared>`.

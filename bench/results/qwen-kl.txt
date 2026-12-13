@@ -1,0 +1,13 @@
+0.48.212.098 I Final estimate: PPL = 18.9119 +/- 0.51736
+== qwen05i-own-Q8_0.gguf
+Mean PPL(Q)/PPL(base)         :   1.000374 ±   0.000449
+Mean    KLD:   0.000722 ±   0.000006
+Same top p: 98.108 ± 0.135 %
+== qwen05i-official-f16.gguf
+Mean PPL(Q)/PPL(base)         :   1.028076 ±   0.002467
+Mean    KLD:   0.022723 ±   0.000313
+Same top p: 90.412 ± 0.292 %
+== qwen05i-own-Q4_K_M.gguf
+Mean PPL(Q)/PPL(base)         :   1.026479 ±   0.002599
+Mean    KLD:   0.027853 ±   0.000336
+Same top p: 89.314 ± 0.306 %

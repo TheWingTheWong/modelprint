@@ -3,6 +3,15 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { cachedFingerprint } from '../src/cache.ts';
 import { serializeDb, type RefEntry } from '../src/refs.ts';
+import { repoInfo } from '../src/hf.ts';
+
+// a mirror is verified when every safetensors file has the same LFS sha256 as the gated original
+async function mirrorVerified(mirror: string, orig: string): Promise<boolean> {
+  const h = (s: { rfilename: string; lfs?: { sha256: string } }[]) => new Map(s.filter((x) => x.rfilename.endsWith('.safetensors') && x.lfs).map((x) => [x.rfilename, x.lfs!.sha256]));
+  const [a, b] = await Promise.all([repoInfo(mirror), repoInfo(orig)]);
+  const ha = h(a.siblings), hb = h(b.siblings);
+  return ha.size > 0 && ha.size === hb.size && [...ha].every(([f, x]) => hb.get(f) === x);
+}
 
 const list: { id: string; mirrorOf?: string }[] = JSON.parse(await readFile(new URL('./refs-list.json', import.meta.url), 'utf8'));
 for (const id of process.argv.slice(2)) list.push({ id });
@@ -14,7 +23,7 @@ for (let i = 0; i < list.length; i += 6) {
   const res = await Promise.all(batch.map((e) => cachedFingerprint(e.id).then((r) => ({ e, r }))));
   for (const { e, r } of res) {
     if (!r.fp) { console.log(`skip ${e.id}: ${r.error}`); continue; }
-    out.push({ id: r.id, sha: r.sha, file: r.file, fp: r.fp, ...(e.mirrorOf ? { mirrorOf: e.mirrorOf } : {}) });
+    out.push({ id: r.id, sha: r.sha, file: r.file, fp: r.fp, ...(e.mirrorOf ? { mirrorOf: e.mirrorOf, mirrorVerified: await mirrorVerified(r.id, e.mirrorOf) } : {}) });
   }
   process.stdout.write(`\r${Math.min(i + 6, list.length)}/${list.length}`);
 }

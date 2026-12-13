@@ -1,61 +1,86 @@
 {
- "created": "2026-12-13T19:30:29.349Z",
+ "created": "2026-12-13T20:18:33.127Z",
  "summary": {
   "own/tune": {
    "n": 40,
    "correct": 40,
    "safe": 40,
    "wrong": 0,
-   "unsupported": 0
+   "familyRight": 0,
+   "unsupported": 0,
+   "unsupportedTypes": []
   },
   "own/test": {
    "n": 50,
    "correct": 50,
    "safe": 50,
    "wrong": 0,
-   "unsupported": 0
+   "familyRight": 0,
+   "unsupported": 0,
+   "unsupportedTypes": []
   },
   "gold/tune": {
    "n": 256,
    "correct": 244,
    "safe": 256,
    "wrong": 0,
-   "unsupported": 21
+   "familyRight": 0,
+   "unsupported": 21,
+   "unsupportedTypes": [
+    "unsupported quant type 31 (pick a Q8_0/Q",
+    "unsupported quant type 32 (pick a Q8_0/Q",
+    "unsupported quant type 33 (pick a Q8_0/Q",
+    "HF API 429 for MaziyarPanahi/Qwen2.5-1.5"
+   ]
   },
   "gold/test": {
    "n": 335,
    "correct": 335,
    "safe": 335,
    "wrong": 0,
-   "unsupported": 9
+   "familyRight": 0,
+   "unsupported": 9,
+   "unsupportedTypes": [
+    "unsupported quant type 31 (pick a Q8_0/Q",
+    "unsupported quant type 32 (pick a Q8_0/Q",
+    "unsupported quant type 33 (pick a Q8_0/Q"
+   ]
   },
   "lineage/tune": {
    "n": 16,
    "correct": 15,
-   "safe": 16,
-   "wrong": 0,
-   "unsupported": 0
+   "safe": 15,
+   "wrong": 1,
+   "familyRight": 16,
+   "unsupported": 0,
+   "unsupportedTypes": []
   },
   "lineage/test": {
    "n": 7,
    "correct": 4,
-   "safe": 7,
-   "wrong": 0,
-   "unsupported": 0
+   "safe": 4,
+   "wrong": 3,
+   "familyRight": 7,
+   "unsupported": 0,
+   "unsupportedTypes": []
   },
   "null/tune": {
    "n": 18,
    "correct": 18,
    "safe": 18,
    "wrong": 0,
-   "unsupported": 0
+   "familyRight": 0,
+   "unsupported": 0,
+   "unsupportedTypes": []
   },
   "null/test": {
    "n": 50,
    "correct": 50,
    "safe": 50,
    "wrong": 0,
-   "unsupported": 0
+   "familyRight": 0,
+   "unsupported": 0,
+   "unsupportedTypes": []
   }
  },
  "byQuant": {
@@ -325,756 +350,756 @@
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed2",
-   "cos": 0.005101442681979787,
+   "cos": 0.0050984785250521095,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed3",
-   "cos": 0.007072623816563824,
+   "cos": 0.007071498905484135,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed4",
-   "cos": 0.006293431441962634,
+   "cos": 0.006302113501698226,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed5",
-   "cos": -0.01123507432466614,
+   "cos": -0.011235672597338677,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed6",
-   "cos": -0.009290524352155546,
+   "cos": -0.00928595504498769,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed7",
-   "cos": 0.012503087938664253,
+   "cos": 0.012504896988759832,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": 0.011424725605603179,
+   "cos": 0.01142577190775187,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed1",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": 0.012736415200758522,
+   "cos": 0.012737522338599205,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed3",
-   "cos": -0.013741812797685625,
+   "cos": -0.013737418000020981,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed4",
-   "cos": 0.026028215839907498,
+   "cos": 0.026032405515124042,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed5",
-   "cos": 0.006996784984529677,
+   "cos": 0.006992127218567166,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed6",
-   "cos": -0.016458858237811985,
+   "cos": -0.016464679727062784,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed7",
-   "cos": 0.001215181065179699,
+   "cos": 0.001220988910373018,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": 0.002022257214327895,
+   "cos": 0.0020306686030170116,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed2",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": -0.006872942971266491,
+   "cos": -0.006872143887318668,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed3",
    "b": "EleutherAI/pythia-14m-seed4",
-   "cos": 0.03370376233582311,
+   "cos": 0.03370345342392508,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed3",
    "b": "EleutherAI/pythia-14m-seed5",
-   "cos": 0.014530404324755667,
+   "cos": 0.014530918372336436,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed3",
    "b": "EleutherAI/pythia-14m-seed6",
-   "cos": 0.026005058649138643,
+   "cos": 0.026013838810295502,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed3",
    "b": "EleutherAI/pythia-14m-seed7",
-   "cos": -0.0014683212990653876,
+   "cos": -0.0014635905162306945,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed3",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": -0.0015591871111819066,
+   "cos": -0.001558184098257606,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed3",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": 0.002034296464760372,
+   "cos": 0.0020341634940974017,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed4",
    "b": "EleutherAI/pythia-14m-seed5",
-   "cos": -0.007015458266639704,
+   "cos": -0.007016790944221498,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed4",
    "b": "EleutherAI/pythia-14m-seed6",
-   "cos": -0.013931880354401006,
+   "cos": -0.01392934940626616,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed4",
    "b": "EleutherAI/pythia-14m-seed7",
-   "cos": -0.004429211549898692,
+   "cos": -0.00443460929497517,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed4",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": 0.013945628333745193,
+   "cos": 0.013946245882882291,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed4",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": -0.0030577111959858455,
+   "cos": -0.0030528104676331262,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed5",
    "b": "EleutherAI/pythia-14m-seed6",
-   "cos": 0.018009977958958548,
+   "cos": 0.018010821845946372,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed5",
    "b": "EleutherAI/pythia-14m-seed7",
-   "cos": -0.007269523014034692,
+   "cos": -0.007262410491177129,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed5",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": -0.0022166153471950773,
+   "cos": -0.0022189911331760084,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed5",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": 0.009736368285131681,
+   "cos": 0.009740018578072412,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed6",
    "b": "EleutherAI/pythia-14m-seed7",
-   "cos": -0.01544381646152897,
+   "cos": -0.015444937630017527,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed6",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": -0.010779129413138614,
+   "cos": -0.010779857638810793,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed6",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": 0.013072946744517108,
+   "cos": 0.013071564056861992,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed7",
    "b": "EleutherAI/pythia-14m-seed8",
-   "cos": 0.008541360506973539,
+   "cos": 0.008542782522568943,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed7",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": 0.01830329708166171,
+   "cos": 0.01829984772420018,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-14m-seed8",
    "b": "EleutherAI/pythia-14m-seed9",
-   "cos": -0.014427021283946512,
+   "cos": -0.014430562061457122,
    "why": "PolyPythias: independent seeds (init + data order), 14m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed2",
-   "cos": 0.001419335482703571,
+   "cos": 0.0014096566387223697,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed3",
-   "cos": 0.000022401252528650786,
+   "cos": 0.000021584661776902648,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed4",
-   "cos": 0.0005945635515572868,
+   "cos": 0.0005958961241920055,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed5",
-   "cos": 0.005927418576780091,
+   "cos": 0.005923986337809039,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed6",
-   "cos": -0.005863276710325266,
+   "cos": -0.005855600234093515,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed7",
-   "cos": 0.008742257915653006,
+   "cos": 0.008740213702521057,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": 0.010599254434967065,
+   "cos": 0.010593414988562267,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed1",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.01709541854482148,
+   "cos": -0.01709978729554067,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed3",
-   "cos": 0.004177510292757329,
+   "cos": 0.0041842596928015376,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed4",
-   "cos": 0.0043179907072423045,
+   "cos": 0.004321988301163471,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed5",
-   "cos": 0.012852935988277732,
+   "cos": 0.012853096015565276,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed6",
-   "cos": 0.002712582546401235,
+   "cos": 0.002714032267069074,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed7",
-   "cos": -0.0005204890156533055,
+   "cos": -0.0005270817313701506,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": 0.0014581926537331432,
+   "cos": 0.0014578407684066944,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed2",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.001001926787350073,
+   "cos": -0.0009987365767622786,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed3",
    "b": "EleutherAI/pythia-31m-seed4",
-   "cos": 0.005709650669860946,
+   "cos": 0.005704076211546394,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed3",
    "b": "EleutherAI/pythia-31m-seed5",
-   "cos": -0.010945685133590401,
+   "cos": -0.010943528747073876,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed3",
    "b": "EleutherAI/pythia-31m-seed6",
-   "cos": -0.00175977532373055,
+   "cos": -0.0017648337454235579,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed3",
    "b": "EleutherAI/pythia-31m-seed7",
-   "cos": 0.003501600596940161,
+   "cos": 0.003503628310965187,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed3",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": -0.008851450670240726,
+   "cos": -0.008855529640346457,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed3",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.010891288143346623,
+   "cos": -0.010889232208114516,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed4",
    "b": "EleutherAI/pythia-31m-seed5",
-   "cos": 0.00607400666868232,
+   "cos": 0.00607476881891769,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed4",
    "b": "EleutherAI/pythia-31m-seed6",
-   "cos": 0.000358211461784189,
+   "cos": 0.00036539509214129494,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed4",
    "b": "EleutherAI/pythia-31m-seed7",
-   "cos": -0.008946090061937459,
+   "cos": -0.008950716058989346,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed4",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": -0.008950288432278493,
+   "cos": -0.008957528500391627,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed4",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.01361984755068451,
+   "cos": -0.013619049244253105,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed5",
    "b": "EleutherAI/pythia-31m-seed6",
-   "cos": -0.0013259714411545777,
+   "cos": -0.0013335683963895655,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed5",
    "b": "EleutherAI/pythia-31m-seed7",
-   "cos": 0.009661826025784257,
+   "cos": 0.009665560256747995,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed5",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": 0.003175973210962661,
+   "cos": 0.0031793184403968704,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed5",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": 0.0004329572228548948,
+   "cos": 0.00043691682570312206,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed6",
    "b": "EleutherAI/pythia-31m-seed7",
-   "cos": -0.015184466061915054,
+   "cos": -0.015181400027671824,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed6",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": -0.006628658223666202,
+   "cos": -0.00662584835518846,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed6",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.0017774490070543555,
+   "cos": -0.0017757709926296602,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed7",
    "b": "EleutherAI/pythia-31m-seed8",
-   "cos": 0.015936304746122003,
+   "cos": 0.01594000933810515,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed7",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.0024107970076947174,
+   "cos": -0.0024112802910767114,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-31m-seed8",
    "b": "EleutherAI/pythia-31m-seed9",
-   "cos": -0.007090607257915831,
+   "cos": -0.00708636814846264,
    "why": "PolyPythias: independent seeds (init + data order), 31m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed2",
-   "cos": -0.011948120855602417,
+   "cos": -0.01194380242444612,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed3",
-   "cos": 0.005787728362209961,
+   "cos": 0.005791135199859666,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed4",
-   "cos": 0.013661845774642207,
+   "cos": 0.013656847370102254,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed5",
-   "cos": -0.003296317326379045,
+   "cos": -0.003298158393256855,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed6",
-   "cos": -0.01415132344342925,
+   "cos": -0.014149109077366363,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed7",
-   "cos": 0.010010530273977147,
+   "cos": 0.010012424462914827,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": 0.00634424727009116,
+   "cos": 0.006338868026542487,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed1",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": 0.0030723259910078755,
+   "cos": 0.003068584190938996,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed3",
-   "cos": -0.008189912322418901,
+   "cos": -0.008191617836336236,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed4",
-   "cos": -0.0014695989889613886,
+   "cos": -0.0014585607361932533,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed5",
-   "cos": -0.003560864333281441,
+   "cos": -0.0035623171223485074,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed6",
-   "cos": -0.01646757657426075,
+   "cos": -0.016455166357897993,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed7",
-   "cos": -0.00435975205927127,
+   "cos": -0.004359813237697048,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": 0.0017475653476750755,
+   "cos": 0.0017432922350014007,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed2",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": -0.01286946069770728,
+   "cos": -0.012861822457298482,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed3",
    "b": "EleutherAI/pythia-70m-seed4",
-   "cos": 0.012256311875566576,
+   "cos": 0.012251632672519249,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed3",
    "b": "EleutherAI/pythia-70m-seed5",
-   "cos": 0.0322075135598676,
+   "cos": 0.03220077408925849,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed3",
    "b": "EleutherAI/pythia-70m-seed6",
-   "cos": 0.006147758016939454,
+   "cos": 0.0061504476972486285,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed3",
    "b": "EleutherAI/pythia-70m-seed7",
-   "cos": 0.003953913517354281,
+   "cos": 0.003950850892797277,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed3",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": -0.006127577166148368,
+   "cos": -0.006123988178886795,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed3",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": 0.005199483842902183,
+   "cos": 0.005191998338634595,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed4",
    "b": "EleutherAI/pythia-70m-seed5",
-   "cos": 0.004783126632739957,
+   "cos": 0.004786743111777061,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed4",
    "b": "EleutherAI/pythia-70m-seed6",
-   "cos": -0.02577376725008172,
+   "cos": -0.025773684729026407,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed4",
    "b": "EleutherAI/pythia-70m-seed7",
-   "cos": 0.0011833240568384414,
+   "cos": 0.0011811953578621287,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed4",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": 0.0015812461326193917,
+   "cos": 0.0015736135074916914,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed4",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": -0.0008430837495672428,
+   "cos": -0.0008478473284340379,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed5",
    "b": "EleutherAI/pythia-70m-seed6",
-   "cos": -0.005062240320523317,
+   "cos": -0.005054535067084191,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed5",
    "b": "EleutherAI/pythia-70m-seed7",
-   "cos": -0.018714069879203765,
+   "cos": -0.018713544455942987,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed5",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": 0.0007151467836766699,
+   "cos": 0.0007205149821956557,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed5",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": 0.009858211124691272,
+   "cos": 0.009861289888487265,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed6",
    "b": "EleutherAI/pythia-70m-seed7",
-   "cos": 0.007318728926109226,
+   "cos": 0.007310002113129074,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed6",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": 0.009726204396297171,
+   "cos": 0.00972026188094897,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed6",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": 0.009461289636962699,
+   "cos": 0.009459129024711067,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed7",
    "b": "EleutherAI/pythia-70m-seed8",
-   "cos": -0.027442261854564026,
+   "cos": -0.027442766412529553,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed7",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": -0.025238864766807034,
+   "cos": -0.02523797899664238,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-70m-seed8",
    "b": "EleutherAI/pythia-70m-seed9",
-   "cos": 0.0021892487965077677,
+   "cos": 0.0021958784544051785,
    "why": "PolyPythias: independent seeds (init + data order), 70m"
   },
   {
@@ -1095,42 +1120,42 @@
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed1",
    "b": "EleutherAI/pythia-160m-seed4",
-   "cos": 0.004508726435384447,
+   "cos": 0.004503686819349942,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed1",
    "b": "EleutherAI/pythia-160m-seed5",
-   "cos": 0.0018580117351155165,
+   "cos": 0.0018621003626597132,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed1",
    "b": "EleutherAI/pythia-160m-seed6",
-   "cos": 0.005492665987641951,
+   "cos": 0.005492986154830023,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed1",
    "b": "EleutherAI/pythia-160m-seed7",
-   "cos": -0.016835706481790093,
+   "cos": -0.016837415384020386,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed1",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": 0.004719064193728149,
+   "cos": 0.004718831886781058,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed1",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": -0.004959393234486947,
+   "cos": -0.004958026323291929,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
@@ -1144,441 +1169,441 @@
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed2",
    "b": "EleutherAI/pythia-160m-seed4",
-   "cos": -0.015012828840552682,
+   "cos": -0.015012373328135261,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed2",
    "b": "EleutherAI/pythia-160m-seed5",
-   "cos": -0.0014159385977507702,
+   "cos": -0.0014155624036983512,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed2",
    "b": "EleutherAI/pythia-160m-seed6",
-   "cos": 0.0011648097605046473,
+   "cos": 0.0011643240236017872,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed2",
    "b": "EleutherAI/pythia-160m-seed7",
-   "cos": -0.009754459254867554,
+   "cos": -0.009756779927027025,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed2",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": 0.004972455206650548,
+   "cos": 0.004970962337743125,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed2",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": 0.010408459640666518,
+   "cos": 0.01040974794465599,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed3",
    "b": "EleutherAI/pythia-160m-seed4",
-   "cos": 0.00031315625928723034,
+   "cos": 0.0003152706191518681,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed3",
    "b": "EleutherAI/pythia-160m-seed5",
-   "cos": 0.024322997176746186,
+   "cos": 0.024323963135512026,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed3",
    "b": "EleutherAI/pythia-160m-seed6",
-   "cos": 0.009330126143399483,
+   "cos": 0.009332510013827656,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed3",
    "b": "EleutherAI/pythia-160m-seed7",
-   "cos": -0.0038330920304078904,
+   "cos": -0.0038325089176486317,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed3",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": -0.005151818080351991,
+   "cos": -0.005148578704889313,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed3",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": -0.0027541585626814982,
+   "cos": -0.0027532635129620432,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed4",
    "b": "EleutherAI/pythia-160m-seed5",
-   "cos": -0.015618647912047683,
+   "cos": -0.015612890436842233,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed4",
    "b": "EleutherAI/pythia-160m-seed6",
-   "cos": 0.0064726428536941395,
+   "cos": 0.0064740077999537095,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed4",
    "b": "EleutherAI/pythia-160m-seed7",
-   "cos": 0.00914537339752956,
+   "cos": 0.009146824783645341,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed4",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": 0.0004611377323340111,
+   "cos": 0.0004590806821417109,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed4",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": 0.006354573999849133,
+   "cos": 0.0063553698268600835,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed5",
    "b": "EleutherAI/pythia-160m-seed6",
-   "cos": 0.007786835785498179,
+   "cos": 0.0077870493196441895,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed5",
    "b": "EleutherAI/pythia-160m-seed7",
-   "cos": -0.005663383103756508,
+   "cos": -0.0056594610217512425,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed5",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": -0.007130207998801477,
+   "cos": -0.007132741695932119,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed5",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": 0.002765053520602073,
+   "cos": 0.002765926847105946,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed6",
    "b": "EleutherAI/pythia-160m-seed7",
-   "cos": -0.008023062172902908,
+   "cos": -0.008023021270228477,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed6",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": -0.012613974494584925,
+   "cos": -0.012613478849726363,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed6",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": -0.008797163918659789,
+   "cos": -0.00879931225701891,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed7",
    "b": "EleutherAI/pythia-160m-seed8",
-   "cos": 0.005956845797615513,
+   "cos": 0.005959682815136001,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed7",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": 0.010074546729177028,
+   "cos": 0.010076614067302803,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-160m-seed8",
    "b": "EleutherAI/pythia-160m-seed9",
-   "cos": 0.004935890235114895,
+   "cos": 0.0049343692010991366,
    "why": "PolyPythias: independent seeds (init + data order), 160m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed2",
-   "cos": -0.013751360272314933,
+   "cos": -0.01375025569671089,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed3",
-   "cos": 0.0008551171318653349,
+   "cos": 0.0008515376152047998,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed4",
-   "cos": -0.0013016518708378107,
+   "cos": -0.0013033942703237673,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed5",
-   "cos": 0.002249543814342729,
+   "cos": 0.002248870392328647,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed6",
-   "cos": 0.0032377693018722266,
+   "cos": 0.0032430009712367857,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed7",
-   "cos": 0.00528190558494958,
+   "cos": 0.005280775501279676,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": -0.013836556174854957,
+   "cos": -0.013836251659453746,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed1",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": -0.010691714988783161,
+   "cos": -0.010694644562947147,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed3",
-   "cos": 0.014227439603379712,
+   "cos": 0.01422217724589506,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed4",
-   "cos": 0.017635002105580635,
+   "cos": 0.01763529653344103,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed5",
-   "cos": -0.0006129659176794715,
+   "cos": -0.0006096637734402241,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed6",
-   "cos": -0.010954597158323863,
+   "cos": -0.010957289465284554,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed7",
-   "cos": 0.01815483409519434,
+   "cos": 0.018154535033740257,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": 0.0059958113870453005,
+   "cos": 0.005995335014362255,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed2",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": 0.008235447959567507,
+   "cos": 0.008229130964150235,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed3",
    "b": "EleutherAI/pythia-410m-seed4",
-   "cos": 0.006008721504190914,
+   "cos": 0.006004651172898636,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed3",
    "b": "EleutherAI/pythia-410m-seed5",
-   "cos": -0.009684472080935185,
+   "cos": -0.009680887901188628,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed3",
    "b": "EleutherAI/pythia-410m-seed6",
-   "cos": -0.00269427659219482,
+   "cos": -0.0027051472168357358,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed3",
    "b": "EleutherAI/pythia-410m-seed7",
-   "cos": 0.00016714813544424002,
+   "cos": 0.00016962079722406616,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed3",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": -0.0014483228483615157,
+   "cos": -0.0014483205350927508,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed3",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": -0.0015155592179655966,
+   "cos": -0.0015193737171244042,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed4",
    "b": "EleutherAI/pythia-410m-seed5",
-   "cos": 0.013836723687445207,
+   "cos": 0.013837539318617564,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed4",
    "b": "EleutherAI/pythia-410m-seed6",
-   "cos": -0.013484697647619066,
+   "cos": -0.013488245855305473,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed4",
    "b": "EleutherAI/pythia-410m-seed7",
-   "cos": -0.0008510730314446385,
+   "cos": -0.0008480456979758251,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed4",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": 0.0006890161145537556,
+   "cos": 0.000691883166578461,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed4",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": 0.0017933491283092223,
+   "cos": 0.0018012694354151548,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed5",
    "b": "EleutherAI/pythia-410m-seed6",
-   "cos": 0.016336480844290725,
+   "cos": 0.016328250781977752,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed5",
    "b": "EleutherAI/pythia-410m-seed7",
-   "cos": 0.015681367614736756,
+   "cos": 0.015687173739563985,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed5",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": -0.0017208371059282044,
+   "cos": -0.0017184010254787867,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed5",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": 0.007257934773753003,
+   "cos": 0.007254039370020511,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed6",
    "b": "EleutherAI/pythia-410m-seed7",
-   "cos": 0.005441177775745359,
+   "cos": 0.005439845245566441,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed6",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": 0.0021363209589459206,
+   "cos": 0.0021334159756024674,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed6",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": -0.009109005013184686,
+   "cos": -0.009106632671261161,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed7",
    "b": "EleutherAI/pythia-410m-seed8",
-   "cos": -0.01627962502004293,
+   "cos": -0.01627462888327313,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed7",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": 0.014368565753654828,
+   "cos": 0.014369386650330173,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
    "split": "test",
    "a": "EleutherAI/pythia-410m-seed8",
    "b": "EleutherAI/pythia-410m-seed9",
-   "cos": -0.006410680124739344,
+   "cos": -0.006411031166181336,
    "why": "PolyPythias: independent seeds (init + data order), 410m"
   },
   {
@@ -1768,32 +1793,32 @@
   {
    "a": "EleutherAI/pythia-160m-data-seed1",
    "b": "EleutherAI/pythia-160m",
-   "cos": 0.10195552604588815
+   "cos": 0.1019579237033583
   },
   {
    "a": "EleutherAI/pythia-160m-data-seed2",
    "b": "EleutherAI/pythia-160m",
-   "cos": 0.10972906531622012
+   "cos": 0.10972805415194423
   },
   {
    "a": "EleutherAI/pythia-160m-data-seed3",
    "b": "EleutherAI/pythia-160m",
-   "cos": 0.11394959926719471
+   "cos": 0.11395337935857242
   },
   {
    "a": "EleutherAI/pythia-160m-weight-seed1",
    "b": "EleutherAI/pythia-160m",
-   "cos": 0.13731262869777094
+   "cos": 0.13731530008625975
   },
   {
    "a": "EleutherAI/pythia-160m-weight-seed2",
    "b": "EleutherAI/pythia-160m",
-   "cos": 0.14279967127164067
+   "cos": 0.142798592615653
   },
   {
    "a": "EleutherAI/pythia-160m-weight-seed3",
    "b": "EleutherAI/pythia-160m",
-   "cos": 0.15394039314468905
+   "cos": 0.15393982849055937
   }
  ],
  "goldLog": [
@@ -1845,7 +1870,8 @@
   {
    "repo": "saidutta69/SmolLM2-135M-Instruct-heretic",
    "parent": "HuggingFaceTB/SmolLM2-135M-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived HuggingFaceTB/SmolLM2-135M-Instruct cos 0.9997"
   },
   {
    "repo": "mradermacher/SmolLM2-135M-Instruct-GGUF",
@@ -1865,7 +1891,8 @@
   {
    "repo": "Lapqka88/Stad-AI-200M-V5",
    "parent": "HuggingFaceTB/SmolLM2-135M-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "no-comparable-reference  cos undefined"
   },
   {
    "repo": "jc-builds/SmolLM2-135M-Instruct-Q4_K_M-GGUF",
@@ -1900,12 +1927,14 @@
   {
    "repo": "saidutta69/SmolLM2-360M-Instruct-heretic",
    "parent": "HuggingFaceTB/SmolLM2-360M-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "exact HuggingFaceTB/SmolLM2-360M-Instruct cos 0.9999"
   },
   {
    "repo": "Mungert/SmolVLM-500M-Instruct-GGUF",
    "parent": "HuggingFaceTB/SmolLM2-360M-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived HuggingFaceTB/SmolLM2-360M-Instruct cos 0.9957"
   },
   {
    "repo": "KrynexLabs/KrynexAI-1.6-350M-Instruct-Mobile",
@@ -1915,7 +1944,8 @@
   {
    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
    "parent": "Qwen/Qwen2.5-0.5B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived Qwen/Qwen2.5-0.5B-Instruct cos 0.9994"
   },
   {
    "repo": "bartowski/Qwen2.5-0.5B-Instruct-GGUF",
@@ -1930,7 +1960,8 @@
   {
    "repo": "saidutta69/Qwen2.5-0.5B-Instruct-heretic",
    "parent": "Qwen/Qwen2.5-0.5B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived Qwen/Qwen2.5-0.5B-Instruct cos 0.9997"
   },
   {
    "repo": "second-state/Qwen2.5-0.5B-Instruct-GGUF",
@@ -1955,7 +1986,8 @@
   {
    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
    "parent": "Qwen/Qwen2.5-1.5B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived Qwen/Qwen2.5-1.5B-Instruct cos 0.9994"
   },
   {
    "repo": "MaziyarPanahi/Qwen2.5-1.5B-Instruct-GGUF",
@@ -1990,7 +2022,8 @@
   {
    "repo": "SakanaAI/TinySwallow-1.5B-Instruct-GGUF",
    "parent": "Qwen/Qwen2.5-1.5B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived Qwen/Qwen2.5-1.5B-Instruct cos 0.9767"
   },
   {
    "repo": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
@@ -2025,7 +2058,8 @@
   {
    "repo": "ChiKoi7/TinyLlama-1.1B-Chat-v1.0-Heretic-GGUF",
    "parent": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
-   "verified": false
+   "verified": false,
+   "verdict": "derived TinyLlama/TinyLlama-1.1B-Chat-v1.0 cos 0.9998"
   },
   {
    "repo": "larenspear/TinyLlama-1.1B-Chat-v1.0-GGUF",
@@ -2050,7 +2084,8 @@
   {
    "repo": "arzaan789/olmo2-1b-uncensored",
    "parent": "allenai/OLMo-2-0425-1B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived allenai/OLMo-2-0425-1B-Instruct cos 0.9998"
   },
   {
    "repo": "mradermacher/OLMo-2-0425-1B-Instruct-i1-GGUF",
@@ -2140,12 +2175,14 @@
   {
    "repo": "QuantFactory/Llama3.2-3B-Enigma-GGUF",
    "parent": "unsloth/Llama-3.2-3B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "exact unsloth/Llama-3.2-3B-Instruct cos 1.0000"
   },
   {
    "repo": "QuantFactory/Llama-3.2-3B-Instruct-abliterated-GGUF",
    "parent": "unsloth/Llama-3.2-3B-Instruct",
-   "verified": false
+   "verified": false,
+   "verdict": "derived unsloth/Llama-3.2-3B-Instruct cos 0.9998"
   },
   {
    "repo": "Xylolabs/Llama-3.2-3B-Instruct-GGUF",
@@ -11746,8 +11783,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 18.431163923970836,
-   "dist": 0.0798828952644628,
+   "z": 18.43090626092541,
+   "dist": 0.0798824745392741,
    "noise": 0.06
   },
   {
@@ -11760,8 +11797,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 18.217799065989542,
-   "dist": 0.0860009855687911,
+   "z": 18.218002789466162,
+   "dist": 0.08600041520610513,
    "noise": 0.06
   },
   {
@@ -11774,8 +11811,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 39.927808654592276,
-   "dist": 0.020624692601444394,
+   "z": 39.92716540750509,
+   "dist": 0.0206240756256324,
    "noise": 0.06
   },
   {
@@ -11788,8 +11825,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 35.18607770493683,
-   "dist": 0.026467995256800658,
+   "z": 35.18486322474445,
+   "dist": 0.026468256486615216,
    "noise": 0.06
   },
   {
@@ -11802,8 +11839,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 26.29812489017723,
-   "dist": 0.045189554866643,
+   "z": 26.297884835145748,
+   "dist": 0.045187271770780635,
    "noise": 0.06
   },
   {
@@ -11816,8 +11853,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 22.757241141589475,
-   "dist": 0.05788744084477915,
+   "z": 22.756887077227407,
+   "dist": 0.057888298871465294,
    "noise": 0.06
   },
   {
@@ -11830,8 +11867,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 79.73424732539765,
-   "dist": 0.005807758667694118,
+   "z": 79.73694775093453,
+   "dist": 0.005807681314406787,
    "noise": 0.06
   },
   {
@@ -11844,8 +11881,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 64.24190422652718,
-   "dist": 0.009232965910027646,
+   "z": 64.24343509410241,
+   "dist": 0.009233164188382714,
    "noise": 0.06
   },
   {
@@ -11858,8 +11895,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 52.31674343867001,
-   "dist": 0.01291387438856817,
+   "z": 52.31544093671593,
+   "dist": 0.012914005437552833,
    "noise": 0.06
   },
   {
@@ -11872,8 +11909,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 114.60976440781597,
-   "dist": 0.002962723137027501,
+   "z": 114.6087186975816,
+   "dist": 0.0029626367105428653,
    "noise": 0.0036
   },
   {
@@ -11886,8 +11923,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 113.3433615212319,
-   "dist": 0.0029697234684863405,
+   "z": 113.34000124912262,
+   "dist": 0.0029697060124250774,
    "noise": 0.004
   },
   {
@@ -11900,8 +11937,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 57.16679283927501,
-   "dist": 0.011099055384804934,
+   "z": 57.164794310354544,
+   "dist": 0.011099632306357687,
    "noise": 0.017
   },
   {
@@ -11914,8 +11951,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 119.80575031711437,
-   "dist": 0.002673304419470446,
+   "z": 119.80037192513484,
+   "dist": 0.0026734714512850477,
    "noise": 0.0038
   },
   {
@@ -11928,8 +11965,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 133.8011816821155,
-   "dist": 0.00262823618972996,
+   "z": 133.79572555364533,
+   "dist": 0.0026283326141556262,
    "noise": 0.0038
   },
   {
@@ -11942,8 +11979,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 119.80575031711437,
-   "dist": 0.002673304419470446,
+   "z": 119.80037192513484,
+   "dist": 0.0026734714512850477,
    "noise": 0.0038
   },
   {
@@ -11956,8 +11993,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 259.04789688614505,
-   "dist": 0.0006648902647914401,
+   "z": 259.03993764694144,
+   "dist": 0.000664993047686302,
    "noise": 0.001
   },
   {
@@ -11970,8 +12007,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 489.85878789717873,
-   "dist": 0.00016115257586291065,
+   "z": 489.76808229039716,
+   "dist": 0.0001612759228755145,
    "noise": 0.00025
   },
   {
@@ -11984,8 +12021,8 @@
    "best": "unsloth/Llama-3.2-3B-Instruct",
    "correct": true,
    "safe": true,
-   "z": 1598.8051072050923,
-   "dist": 0.000015380119702479433,
+   "z": 1597.2623792596873,
+   "dist": 0.000015416076534879863,
    "noise": 0.000025
   },
   {
@@ -11997,6 +12034,7 @@
    "best": "Qwen/Qwen2.5-0.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9963783867033407
   },
   {
@@ -12008,6 +12046,7 @@
    "best": "Qwen/Qwen2.5-Coder-0.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.5717402349049023
   },
   {
@@ -12019,6 +12058,7 @@
    "best": "Qwen/Qwen2-0.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.999839453159271
   },
   {
@@ -12030,6 +12070,7 @@
    "best": "Qwen/Qwen2.5-1.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9998927419901187
   },
   {
@@ -12041,6 +12082,7 @@
    "best": "Qwen/Qwen2.5-Math-1.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9946709279087143
   },
   {
@@ -12052,6 +12094,7 @@
    "best": "Qwen/Qwen2.5-Coder-1.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9998624067347356
   },
   {
@@ -12063,6 +12106,7 @@
    "best": "Qwen/Qwen2.5-Math-1.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9909003921988755
   },
   {
@@ -12074,6 +12118,7 @@
    "best": "Qwen/Qwen2-1.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9998988801486777
   },
   {
@@ -12085,6 +12130,7 @@
    "best": "Qwen/Qwen2.5-0.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.6558891008933309
   },
   {
@@ -12096,6 +12142,7 @@
    "best": "Qwen/Qwen2.5-1.5B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.5777633487752929
   },
   {
@@ -12106,7 +12153,8 @@
    "status": "derived",
    "best": "Qwen/Qwen2.5-1.5B-Instruct",
    "correct": false,
-   "safe": true,
+   "safe": false,
+   "familyRight": true,
    "cos": 0.2911304570697489,
    "note": "nearest is a sibling trained from the same parent"
   },
@@ -12119,6 +12167,7 @@
    "best": "HuggingFaceTB/SmolLM2-135M",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9967139377361522
   },
   {
@@ -12130,6 +12179,7 @@
    "best": "HuggingFaceTB/SmolLM2-360M",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.997092432079842
   },
   {
@@ -12141,6 +12191,7 @@
    "best": "HuggingFaceTB/SmolLM2-1.7B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9980327801282403
   },
   {
@@ -12152,6 +12203,7 @@
    "best": "HuggingFaceTB/SmolLM-135M",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9984321772201481
   },
   {
@@ -12163,6 +12215,7 @@
    "best": "HuggingFaceTB/SmolLM-360M",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9982611361587769
   },
   {
@@ -12174,6 +12227,7 @@
    "best": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9998399173567745
   },
   {
@@ -12185,6 +12239,7 @@
    "best": "unsloth/Llama-3.2-1B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9819435700681873
   },
   {
@@ -12196,6 +12251,7 @@
    "best": "unsloth/Llama-3.2-3B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9872661255563977
   },
   {
@@ -12207,6 +12263,7 @@
    "best": "allenai/OLMo-2-0425-1B@stage2-ingredient3-step23852-tokens51B",
    "correct": true,
    "safe": true,
+   "familyRight": true,
    "cos": 0.9950515845430199
   },
   {
@@ -12217,7 +12274,8 @@
    "status": "derived",
    "best": "allenai/OLMo-2-0425-1B@stage2-ingredient2-step23852-tokens51B",
    "correct": false,
-   "safe": true,
+   "safe": false,
+   "familyRight": true,
    "cos": 0.9721653472940719,
    "note": "nearest is a sibling trained from the same parent"
   },
@@ -12229,7 +12287,8 @@
    "status": "derived",
    "best": "allenai/OLMo-2-0425-1B@stage2-ingredient1-step23852-tokens51B",
    "correct": false,
-   "safe": true,
+   "safe": false,
+   "familyRight": true,
    "cos": 0.9714715045844551,
    "note": "nearest is a sibling trained from the same parent"
   },
@@ -12241,7 +12300,8 @@
    "status": "derived",
    "best": "allenai/OLMo-2-0425-1B@stage2-ingredient1-step23852-tokens51B",
    "correct": false,
-   "safe": true,
+   "safe": false,
+   "familyRight": true,
    "cos": 0.9716971607007665,
    "note": "nearest is a sibling trained from the same parent"
   },
@@ -12452,7 +12512,7 @@
    "best": "EleutherAI/pythia-14m-seed9",
    "correct": true,
    "safe": true,
-   "cos": 0.012736415200758522
+   "cos": 0.012737522338599205
   },
   {
    "section": "null",
@@ -12463,7 +12523,7 @@
    "best": "EleutherAI/pythia-14m-seed4",
    "correct": true,
    "safe": true,
-   "cos": 0.026028215839907498
+   "cos": 0.026032405515124042
   },
   {
    "section": "null",
@@ -12474,7 +12534,7 @@
    "best": "EleutherAI/pythia-14m-seed4",
    "correct": true,
    "safe": true,
-   "cos": 0.03370376233582311
+   "cos": 0.03370345342392508
   },
   {
    "section": "null",
@@ -12485,7 +12545,7 @@
    "best": "EleutherAI/pythia-14m-seed3",
    "correct": true,
    "safe": true,
-   "cos": 0.03370376233582311
+   "cos": 0.03370345342392508
   },
   {
    "section": "null",
@@ -12496,7 +12556,7 @@
    "best": "EleutherAI/pythia-14m-seed6",
    "correct": true,
    "safe": true,
-   "cos": 0.018009977958958548
+   "cos": 0.018010821845946372
   },
   {
    "section": "null",
@@ -12507,7 +12567,7 @@
    "best": "EleutherAI/pythia-14m-seed3",
    "correct": true,
    "safe": true,
-   "cos": 0.026005058649138643
+   "cos": 0.026013838810295502
   },
   {
    "section": "null",
@@ -12518,7 +12578,7 @@
    "best": "EleutherAI/pythia-14m-seed9",
    "correct": true,
    "safe": true,
-   "cos": 0.01830329708166171
+   "cos": 0.01829984772420018
   },
   {
    "section": "null",
@@ -12529,7 +12589,7 @@
    "best": "EleutherAI/pythia-14m-seed4",
    "correct": true,
    "safe": true,
-   "cos": 0.013945628333745193
+   "cos": 0.013946245882882291
   },
   {
    "section": "null",
@@ -12540,7 +12600,7 @@
    "best": "EleutherAI/pythia-14m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.01830329708166171
+   "cos": 0.01829984772420018
   },
   {
    "section": "null",
@@ -12551,7 +12611,7 @@
    "best": "EleutherAI/pythia-31m-seed8",
    "correct": true,
    "safe": true,
-   "cos": 0.010599254434967065
+   "cos": 0.010593414988562267
   },
   {
    "section": "null",
@@ -12562,7 +12622,7 @@
    "best": "EleutherAI/pythia-31m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.012852935988277732
+   "cos": 0.012853096015565276
   },
   {
    "section": "null",
@@ -12573,7 +12633,7 @@
    "best": "EleutherAI/pythia-31m-seed4",
    "correct": true,
    "safe": true,
-   "cos": 0.005709650669860946
+   "cos": 0.005704076211546394
   },
   {
    "section": "null",
@@ -12584,7 +12644,7 @@
    "best": "EleutherAI/pythia-31m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.00607400666868232
+   "cos": 0.00607476881891769
   },
   {
    "section": "null",
@@ -12595,7 +12655,7 @@
    "best": "EleutherAI/pythia-31m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.012852935988277732
+   "cos": 0.012853096015565276
   },
   {
    "section": "null",
@@ -12606,7 +12666,7 @@
    "best": "EleutherAI/pythia-31m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.002712582546401235
+   "cos": 0.002714032267069074
   },
   {
    "section": "null",
@@ -12617,7 +12677,7 @@
    "best": "EleutherAI/pythia-31m-seed8",
    "correct": true,
    "safe": true,
-   "cos": 0.015936304746122003
+   "cos": 0.01594000933810515
   },
   {
    "section": "null",
@@ -12628,7 +12688,7 @@
    "best": "EleutherAI/pythia-31m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.015936304746122003
+   "cos": 0.01594000933810515
   },
   {
    "section": "null",
@@ -12639,7 +12699,7 @@
    "best": "EleutherAI/pythia-31m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.0004329572228548948
+   "cos": 0.00043691682570312206
   },
   {
    "section": "null",
@@ -12650,7 +12710,7 @@
    "best": "EleutherAI/pythia-70m-seed4",
    "correct": true,
    "safe": true,
-   "cos": 0.013661845774642207
+   "cos": 0.013656847370102254
   },
   {
    "section": "null",
@@ -12661,7 +12721,7 @@
    "best": "EleutherAI/pythia-70m-seed8",
    "correct": true,
    "safe": true,
-   "cos": 0.0017475653476750755
+   "cos": 0.0017432922350014007
   },
   {
    "section": "null",
@@ -12672,7 +12732,7 @@
    "best": "EleutherAI/pythia-70m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.0322075135598676
+   "cos": 0.03220077408925849
   },
   {
    "section": "null",
@@ -12683,7 +12743,7 @@
    "best": "EleutherAI/pythia-70m-seed1",
    "correct": true,
    "safe": true,
-   "cos": 0.013661845774642207
+   "cos": 0.013656847370102254
   },
   {
    "section": "null",
@@ -12694,7 +12754,7 @@
    "best": "EleutherAI/pythia-70m-seed3",
    "correct": true,
    "safe": true,
-   "cos": 0.0322075135598676
+   "cos": 0.03220077408925849
   },
   {
    "section": "null",
@@ -12705,7 +12765,7 @@
    "best": "EleutherAI/pythia-70m-seed8",
    "correct": true,
    "safe": true,
-   "cos": 0.009726204396297171
+   "cos": 0.00972026188094897
   },
   {
    "section": "null",
@@ -12716,7 +12776,7 @@
    "best": "EleutherAI/pythia-70m-seed1",
    "correct": true,
    "safe": true,
-   "cos": 0.010010530273977147
+   "cos": 0.010012424462914827
   },
   {
    "section": "null",
@@ -12727,7 +12787,7 @@
    "best": "EleutherAI/pythia-70m-seed6",
    "correct": true,
    "safe": true,
-   "cos": 0.009726204396297171
+   "cos": 0.00972026188094897
   },
   {
    "section": "null",
@@ -12738,7 +12798,7 @@
    "best": "EleutherAI/pythia-70m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.009858211124691272
+   "cos": 0.009861289888487265
   },
   {
    "section": "null",
@@ -12760,7 +12820,7 @@
    "best": "EleutherAI/pythia-160m-seed9",
    "correct": true,
    "safe": true,
-   "cos": 0.010408459640666518
+   "cos": 0.01040974794465599
   },
   {
    "section": "null",
@@ -12771,7 +12831,7 @@
    "best": "EleutherAI/pythia-160m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.024322997176746186
+   "cos": 0.024323963135512026
   },
   {
    "section": "null",
@@ -12782,7 +12842,7 @@
    "best": "EleutherAI/pythia-160m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.00914537339752956
+   "cos": 0.009146824783645341
   },
   {
    "section": "null",
@@ -12793,7 +12853,7 @@
    "best": "EleutherAI/pythia-160m-seed3",
    "correct": true,
    "safe": true,
-   "cos": 0.024322997176746186
+   "cos": 0.024323963135512026
   },
   {
    "section": "null",
@@ -12804,7 +12864,7 @@
    "best": "EleutherAI/pythia-160m-seed3",
    "correct": true,
    "safe": true,
-   "cos": 0.009330126143399483
+   "cos": 0.009332510013827656
   },
   {
    "section": "null",
@@ -12815,7 +12875,7 @@
    "best": "EleutherAI/pythia-160m-seed9",
    "correct": true,
    "safe": true,
-   "cos": 0.010074546729177028
+   "cos": 0.010076614067302803
   },
   {
    "section": "null",
@@ -12826,7 +12886,7 @@
    "best": "EleutherAI/pythia-160m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.005956845797615513
+   "cos": 0.005959682815136001
   },
   {
    "section": "null",
@@ -12837,7 +12897,7 @@
    "best": "EleutherAI/pythia-160m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.010408459640666518
+   "cos": 0.01040974794465599
   },
   {
    "section": "null",
@@ -12848,7 +12908,7 @@
    "best": "EleutherAI/pythia-410m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.00528190558494958
+   "cos": 0.005280775501279676
   },
   {
    "section": "null",
@@ -12859,7 +12919,7 @@
    "best": "EleutherAI/pythia-410m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.01815483409519434
+   "cos": 0.018154535033740257
   },
   {
    "section": "null",
@@ -12870,7 +12930,7 @@
    "best": "EleutherAI/pythia-410m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.014227439603379712
+   "cos": 0.01422217724589506
   },
   {
    "section": "null",
@@ -12881,7 +12941,7 @@
    "best": "EleutherAI/pythia-410m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.017635002105580635
+   "cos": 0.01763529653344103
   },
   {
    "section": "null",
@@ -12892,7 +12952,7 @@
    "best": "EleutherAI/pythia-410m-seed6",
    "correct": true,
    "safe": true,
-   "cos": 0.016336480844290725
+   "cos": 0.016328250781977752
   },
   {
    "section": "null",
@@ -12903,7 +12963,7 @@
    "best": "EleutherAI/pythia-410m-seed5",
    "correct": true,
    "safe": true,
-   "cos": 0.016336480844290725
+   "cos": 0.016328250781977752
   },
   {
    "section": "null",
@@ -12914,7 +12974,7 @@
    "best": "EleutherAI/pythia-410m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.01815483409519434
+   "cos": 0.018154535033740257
   },
   {
    "section": "null",
@@ -12925,7 +12985,7 @@
    "best": "EleutherAI/pythia-410m-seed2",
    "correct": true,
    "safe": true,
-   "cos": 0.0059958113870453005
+   "cos": 0.005995335014362255
   },
   {
    "section": "null",
@@ -12936,7 +12996,7 @@
    "best": "EleutherAI/pythia-410m-seed7",
    "correct": true,
    "safe": true,
-   "cos": 0.014368565753654828
+   "cos": 0.014369386650330173
   },
   {
    "section": "null",

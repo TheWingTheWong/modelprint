@@ -108,11 +108,18 @@ for (const o of own) {
     let h = '';
     try { h = (await rawHash(`${repo}@${info.info.sha}:${q8}`)).hash; } catch (e) { goldLog.push({ repo, parent: o.parent, verified: `error ${e}` }); continue; }
     const verified = h === o.q8RawHash;
+    if (!verified) {
+      // not gold: still report what modelprint says about the repo's Q8_0 file (hand-audit list)
+      const r = await cachedFingerprint(`${repo}@${info.info.sha}:${q8}`);
+      const v = r.fp ? identify(r.fp, refsAll) : undefined;
+      goldLog.push({ repo, parent: o.parent, verified, verdict: v ? `${v.status} ${v.best?.ref.id ?? ''} cos ${v.best?.cos.toFixed(4)}` : r.error } as any);
+      continue;
+    }
     goldLog.push({ repo, parent: o.parent, verified });
-    if (!verified) continue;
     for (const f of files) {
       try {
-        const r = await cachedFingerprint(`${repo}@${info.info.sha}:${f}`);
+        let r = await cachedFingerprint(`${repo}@${info.info.sha}:${f}`);
+        for (let t = 0; t < 3 && r.error && /(HTTP|API) (429|5\d\d)/.test(r.error); t++) { await new Promise((ok) => setTimeout(ok, 60000)); r = await cachedFingerprint(`${repo}@${info.info.sha}:${f}`); }
         if (!r.fp) { cases.push({ section: 'gold', split: split(o.parent), query: `${repo}:${f}`, quant: f, truth: o.parent, status: `unsupported (${r.error?.slice(0, 60)})`, correct: false, safe: true }); continue; }
         const v = identify(r.fp, refsAll);
         const best = v.best?.ref.id ?? '';
@@ -136,7 +143,7 @@ for (const [child, parent] of LINEAGE) {
   const ok = (v.status === 'derived' || v.status === 'exact' || v.status === 'merge') && best === parent;
   const fam = v.status !== 'unrelated' && v.status !== 'no-comparable-reference' && compare(q.fp, p.fp).median >= 0.1;
   const sibling = !ok && LINEAGE.some(([c, pp]) => c === best && pp === parent);
-  cases.push({ section: 'lineage', split: split(child), query: child, truth: parent, status: v.status, best, correct: ok, safe: fam, cos: compare(q.fp, p.fp).median, ...(sibling ? { note: 'nearest is a sibling trained from the same parent' } : {}) } as Case);
+  cases.push({ section: 'lineage', split: split(child), query: child, truth: parent, status: v.status, best, correct: ok, safe: ok, familyRight: fam, cos: compare(q.fp, p.fp).median, ...(sibling ? { note: 'nearest is a sibling trained from the same parent' } : {}) } as Case);
 }
 
 // 4 nulls
@@ -163,8 +170,9 @@ for (const sec of ['own', 'gold', 'lineage', 'null'])
   for (const sp of ['tune', 'test']) {
     const cs = cases.filter((c) => c.section === sec && c.split === sp && !c.status.startsWith('unsupported'));
     if (!cs.length) continue;
-    summary[`${sec}/${sp}`] = { n: cs.length, correct: cs.filter((c) => c.correct).length, safe: cs.filter((c) => c.safe).length, wrong: cs.filter((c) => !c.safe).length,
-      unsupported: cases.filter((c) => c.section === sec && c.split === sp && c.status.startsWith('unsupported')).length };
+    summary[`${sec}/${sp}`] = { n: cs.length, correct: cs.filter((c) => c.correct).length, safe: cs.filter((c) => c.safe).length, wrong: cs.filter((c) => !c.safe).length, familyRight: cs.filter((c: any) => c.familyRight).length,
+      unsupported: cases.filter((c) => c.section === sec && c.split === sp && c.status.startsWith('unsupported')).length,
+      unsupportedTypes: [...new Set(cases.filter((c) => c.section === sec && c.split === sp && c.status.startsWith('unsupported')).map((c) => c.status.replace(/^unsupported \((.*)\)$/, '$1').slice(0, 40)))] };
   }
 const byQuant: Record<string, { n: number; correct: number }> = {};
 for (const c of cases.filter((c) => (c.section === 'own' || c.section === 'gold') && !c.status.startsWith('unsupported'))) {

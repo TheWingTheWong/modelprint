@@ -4,8 +4,8 @@
 | own quants, held-out families | 50 | 50 | 0 | 0 | exact parent checkpoint |
 | third-party gold, tuning | 256 | 244 | 12 | 0 | exact parent checkpoint |
 | third-party gold, held-out | 335 | 335 | 0 | 0 | exact parent checkpoint |
-| vendor lineage, tuning | 16 | 15 | 1 | 0 | nearest = documented parent |
-| vendor lineage, held-out | 7 | 4 | 3 | 0 | nearest = documented parent |
+| vendor lineage, tuning | 16 | 15 | 0 | 1 | nearest = documented parent |
+| vendor lineage, held-out | 7 | 4 | 0 | 3 | nearest = documented parent |
 | independent runs, tuning | 18 | 18 | 0 | 0 | "unrelated" |
 | independent runs, held-out | 50 | 50 | 0 | 0 | "unrelated" |
 

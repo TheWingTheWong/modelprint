@@ -1,0 +1,5 @@
+# output of bench/olmo-ppl.sh, run 2026-12-13 (llama.cpp brew 1.1.0, convert_hf_to_gguf.py @196ccf4)
+== main
+0.41.389.003 I Final estimate: PPL = 14.9536 +/- 0.39696
+== stage2-ingredient3-step23852-tokens51B
+0.57.245.927 I Final estimate: PPL = 15.3388 +/- 0.40193
