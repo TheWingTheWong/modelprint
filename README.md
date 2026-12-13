@@ -35,7 +35,7 @@ What it measured, every number from a script in `bench/` with its output in `ben
 
 ## Quickstart
 
-Node 23.6 or newer, no install step, no dependencies:
+Node 24 or newer (CI runs 26), no install step, no dependencies:
 
 ```
 git clone https://github.com/TheWingTheWong/modelprint && cd modelprint
