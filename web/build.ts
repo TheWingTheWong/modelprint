@@ -6,7 +6,7 @@ import { stripTypeScriptTypes } from 'node:module';
 const root = new URL('../', import.meta.url);
 const out = new URL('web/dist/', root);
 await mkdir(new URL('src/', out), { recursive: true });
-const BROWSER = ['f16', 'source', 'safetensors', 'gguf', 'quant', 'model', 'hf', 'fingerprint', 'fpio', 'match', 'thresholds', 'refs', 'report', 'torchzip'];
+const BROWSER = ['f16', 'source', 'safetensors', 'gguf', 'quant', 'model', 'hf', 'fingerprint', 'fpio', 'match', 'thresholds', 'refs', 'report', 'torchzip', 'iquant', 'iqgrids'];
 const fix = (js: string) => js.replace(/(from\s+['"][^'"]+)\.ts(['"])/g, '$1.js$2').replace(/(import\(\s*['"][^'"]+)\.ts(['"]\s*\))/g, '$1.js$2');
 for (const f of (await readdir(new URL('src/', root))).filter((f) => f.endsWith('.ts'))) {
   if (!BROWSER.includes(f.replace(/\.ts$/, ''))) continue;

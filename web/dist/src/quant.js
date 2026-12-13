@@ -3,6 +3,7 @@
 // float32 reference implementations bit for bit.
 
 import { f16ToF32, decodeBF16, decodeF16, decodeF32 } from './f16.js';
+import { IQ_BLOCK, dequantIQ } from './iquant.js';
 
 export const GGML = {
   F32: 0, F16: 1, Q4_0: 2, Q4_1: 3, Q5_0: 6, Q5_1: 7, Q8_0: 8, Q8_1: 9,
@@ -32,6 +33,7 @@ export const BLOCK                                   = {
   [GGML.Q6_K]: [256, 210],
   [GGML.IQ4_NL]: [32, 18],
   [GGML.IQ4_XS]: [256, 136],
+  ...IQ_BLOCK,
 };
 
 export function isSupported(type        )          {
@@ -252,6 +254,9 @@ export function dequantize(type        , b            , n        )              
         }
         break;
       }
+      case GGML.IQ2_XXS: case GGML.IQ2_XS: case GGML.IQ2_S: case GGML.IQ3_XXS: case GGML.IQ3_S: case GGML.IQ1_S: case GGML.IQ1_M:
+        dequantIQ(type, b, o, y, yo);
+        break;
       default:
         throw new Error(`unsupported ggml type ${TYPE_NAME[type] ?? type}`);
     }

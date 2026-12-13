@@ -27,7 +27,7 @@ for (let o = 0; o < buf.length; ) {
 }
 
 test('fixture file covers every supported quantized type', () => {
-  assert.equal(cases.length, 12);
+  assert.equal(cases.length, 19);
 });
 
 for (const c of cases) {

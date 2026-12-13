@@ -48,9 +48,10 @@ alone: llama.cpp permutes Q and K for RoPE, fine-tunes resize embeddings, but no
 {{MEDIAN_MB}} MB per repo.
 
 **Formats.** GGUF headers are parsed incrementally over ranges, skipping the multi-megabyte tokenizer
-arrays. All twelve llama.cpp block formats in common use (Q8_0, Q4_0/1, Q5_0/1, Q2_K..Q6_K, IQ4_NL,
-IQ4_XS) are dequantized by code written for this project and tested bit for bit against gguf-py on
-randomized blocks. safetensors (BF16/F16/F32, sharded) is trivial. PyTorch `.bin` files are zip
+arrays. All nineteen llama.cpp block formats in use for weights (Q8_0, Q4_0/1, Q5_0/1, Q2_K..Q6_K, and
+the codebook formats IQ1_S, IQ1_M, IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S, IQ4_NL, IQ4_XS) are
+dequantized by code written for this project and tested bit for bit against gguf-py on randomized
+blocks. safetensors (BF16/F16/F32, sharded) is trivial. PyTorch `.bin` files are zip
 archives with tensors stored uncompressed, so they are range-readable too; their `data.pkl` is read by
 a 120-line pickle interpreter that builds plain values and records `GLOBAL`/`REDUCE` symbolically.
 It never imports or calls anything (there is a test that feeds it `os.system`).
@@ -111,8 +112,6 @@ consistently across all layers produces a functionally identical model with diff
 
 - Only decoder-only transformers with recognizable layer names. Mixture-of-experts models are
   fingerprinted from their attention output projections only.
-- IQ1/IQ2/IQ3 GGUF files are not dequantized (their codebook grids are not implemented); the CLI and the
-  web page ask for a different file from the same repo.
 - Structural derivations (width pruning such as Minitron, depth up-scaling such as SOLAR) change the
   shapes, so those files are reported as having no comparable reference.
 - Lineage is only as complete as the reference pool. The web demo ships {{N_REFS}} pinned references.
