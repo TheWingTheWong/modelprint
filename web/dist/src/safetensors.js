@@ -1,7 +1,7 @@
 // safetensors: 8-byte little-endian header length, JSON header, then raw tensor data.
 
                                               
-import { decodeBF16, decodeF16, decodeF32 } from './f16.js';
+import { decodeBF16, decodeF16, decodeF32, decodeF8E4M3 } from './f16.js';
 
                            
                
@@ -47,6 +47,7 @@ export async function readStRows(f        , t          , r0        , nrows      
     case 'BF16': return decodeBF16(bytes, n);
     case 'F16': return decodeF16(bytes, n);
     case 'F32': return decodeF32(bytes, n);
+    case 'F8_E4M3': return decodeF8E4M3(bytes, n);
     default: throw new Error(`unsupported dtype ${t.dtype} for weights`);
   }
 }

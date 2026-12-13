@@ -1,6 +1,6 @@
 # modelprint
 
-![modelprint identifying Qwen's own fp16 GGUF in the browser](assets/hero.png)
+![modelprint in the browser: a model sold as proprietary is byte-identical to Qwen2.5-7B-Instruct](assets/hero.png)
 
 modelprint tells you which weights an open-model upload actually contains. It reads a few MB of a
 GGUF, safetensors or PyTorch file with HTTP range requests, fingerprints six weight slices in a way
@@ -14,7 +14,20 @@ a mirror, a quant or a "fine-tune" is only as trustworthy as the claim on its ca
 
 What it measured, every number from a script in `bench/` with its output in `bench/results/`:
 
-{{HEADLINE_BULLETS}}
+- **Exact checkpoint, through quantization.** On 591 third-party GGUF files whose parent I verified
+  independently (their Q8_0 probe rows are bit-identical to my own conversion of the parent), it names
+  the exact parent checkpoint for 579 and abstains on 12 (1- and 2-bit quants of Qwen2.5-1.5B-Instruct,
+  whose base and Instruct differ by only 1e-4). Zero wrong calls. On the held-out families (Llama-3.2,
+  TinyLlama, OLMo-2, Pythia) it is 335 of 335. My own 90 quantizations of 9 parents, F16 to Q2_K: 90 of 90.
+- **No false lineage.** 206 pairs of independently trained models with identical shapes (186 held out,
+  mostly EleutherAI's PolyPythia seeds) all land within |cos| 0.034 of zero; the most distant
+  documented parent/child pair is at 0.29.
+- **A census of the 1,971 most-downloaded Hub repos**, median 3.1 MB read per repo, compared with
+  what each card declares. Among its findings: a model whose card calls it "a proprietary large
+  language model developed exclusively by XCurOS" is byte-for-byte Qwen2.5-7B-Instruct; Qwen's own
+  "fp16" GGUFs of Qwen2.5 are not conversions of Qwen's safetensors and behave like a 4-bit quant of
+  them; the default revision of OLMo-2-0425-1B shares no weights with the published training checkpoints
+  it is supposed to end (its initialization, stage 1, all three stage-2 finals, and the Instruct model).
 
 ## Quickstart
 
@@ -29,12 +42,37 @@ node cli.ts id ./some-local-file.gguf
 npm test
 ```
 
-{{CLI_OUTPUT}}
+Real output (`node cli.ts id XCurOS/XCurOS0.1-8B-Instruct allenai/OLMo-2-0425-1B`):
+
+```
+XCurOS/XCurOS0.1-8B-Instruct@fbf1185  [safetensors, 8.7 MB read]
+  verdict: exact
+  Same checkpoint as Qwen/Qwen2.5-7B-Instruct@a09a354: distance <1e-6 is within quantization noise (2.0e-6), and every related sibling is ruled out by >= 4871.6 standard errors.
+  Related references: Qwen/Qwen2.5-7B-Instruct (1.000), Qwen/Qwen2.5-7B (1.000), nvidia/audio-flamingo-3-hf (0.997), Qwen/Qwen2.5-Omni-7B (0.949), Qwen/Qwen-Image-Edit-2511 (0.865), Qwen/Qwen-Image-2512 (0.865)
+
+allenai/OLMo-2-0425-1B@a1847df  [safetensors, 7.9 MB read]
+  verdict: unrelated
+  Shares no weights with any of 11 same-shape references (best cos 0.004, related needs >= 0.1).
+```
 
 A reference is any `org/name`, `org/name@revision`, `org/name:file.gguf`, a full Hub URL, or a local
-path. `id` compares against `data/refs.json`; `compare` prints the per-slice cosines between any files.
+path. `id` compares against `data/refs.json` plus the census reference shard for the file's shape (544
+pinned checkpoints in `web/refs/`); `compare` prints per-slice cosines between any files; `deep` reads
+every layer's attention-output and down projections and is what backs every "identical" claim below.
 
 ## Findings
+
+### A "proprietary" model that is Qwen2.5-7B-Instruct, byte for byte
+
+`XCurOS/XCurOS0.1-8B-Instruct` (34,811 downloads, license "other") is described on its card as "a
+proprietary large language model developed exclusively by XCurOS". The card never mentions Qwen.
+modelprint calls it the same checkpoint as `Qwen/Qwen2.5-7B-Instruct` from 8.7 MB of reads, and the
+deep check finds distance exactly 0 in all 56 layer slices. The Hub's own metadata settles it: the
+four weight files have the same SHA-256 as Qwen's four files
+(`a1333e62…`, `f5d25a27…`, `8efdec4c…`, `1a72d403…`). The only change is in `config.json`, where the
+architecture is renamed `XCurOSForCausalLM`. Qwen2.5-7B-Instruct is Apache-2.0, which allows
+redistribution with attribution and the license notice; neither is on the card.
+Reproduce: `node cli.ts deep XCurOS/XCurOS0.1-8B-Instruct Qwen/Qwen2.5-7B-Instruct`.
 
 ### Qwen's official GGUFs are not conversions of Qwen's safetensors
 
@@ -75,8 +113,6 @@ the final checkpoint: anyone who fine-tunes `main` and compares with AllenAI's I
 intermediate checkpoints as the history of `main`, is comparing two different models.
 Reproduce: `node cli.ts compare allenai/OLMo-2-0425-1B allenai/OLMo-2-0425-1B@stage2-ingredient3-step23852-tokens51B allenai/OLMo-2-0425-1B-Instruct`.
 
-{{CENSUS_FINDINGS}}
-
 ## How it works
 
 **Probe slices.** For a decoder with L layers, modelprint reads the first 64 rows of `down_proj` and
@@ -84,7 +120,7 @@ Reproduce: `node cli.ts compare allenai/OLMo-2-0425-1B allenai/OLMo-2-0425-1B@st
 depths is used to re-check anything flagged). These tensors are chosen because conversions leave them
 alone: llama.cpp permutes Q and K for RoPE, fine-tunes resize embeddings, but nobody reorders
 `down_proj`. For a 7B model in Q8_0 that is about 3 MB of range reads; the census median was
-{{MEDIAN_MB}} MB per repo.
+3.1 MB per repo.
 
 **Formats.** GGUF headers are parsed incrementally over ranges, skipping the multi-megabyte tokenizer
 arrays. All nineteen llama.cpp block formats in use for weights (Q8_0, Q4_0/1, Q5_0/1, Q2_K..Q6_K, and
@@ -104,8 +140,8 @@ scales, and the SwiGLU symmetry where `up_proj` rows are scaled by s and `down_p
 in expectation, so a reference costs 24 KB and the whole reference pool fits in a static site.
 
 **Verdicts.** Two files are *related* when the median slice cosine is at least 0.1. Independent
-training runs with identical shapes land within ±{{NULL_MAX}} of zero; the most distant documented
-parent/child pair in the benchmark is at {{REL_MIN}}. *Same checkpoint* needs two things. First, the
+training runs with identical shapes land within ±0.034 of zero; the most distant documented
+parent/child pair in the benchmark is at 0.29. *Same checkpoint* needs two things. First, the
 distance to the best reference must be within 3x of what quantization alone produces for the file's
 storage types (measured on my own llama-quantize outputs: 2e-5 for Q8_0, 3.8e-3 for Q4_K, 1.7e-2 for
 Q3_K). Second, every related sibling must be ruled out by a projection test: if the file is A plus
@@ -124,7 +160,35 @@ before the test families were scored.
 
 `node bench/accuracy.ts`. No label comes from a model card:
 
-{{BENCH}}
+| section | files/pairs | correct | safe abstain | wrong | correct means |
+|---|---|---|---|---|---|
+| own quants, tuning families | 40 | 40 | 0 | 0 | exact parent checkpoint |
+| own quants, held-out families | 50 | 50 | 0 | 0 | exact parent checkpoint |
+| third-party gold, tuning | 256 | 244 | 12 | 0 | exact parent checkpoint |
+| third-party gold, held-out | 335 | 335 | 0 | 0 | exact parent checkpoint |
+| vendor lineage, tuning | 16 | 15 | 1 | 0 | nearest = documented parent |
+| vendor lineage, held-out | 7 | 4 | 3 | 0 | nearest = documented parent |
+| independent runs, tuning | 18 | 18 | 0 | 0 | "unrelated" |
+| independent runs, held-out | 50 | 50 | 0 | 0 | "unrelated" |
+
+"Safe abstain" means the verdict was *ambiguous* (siblings not separable at that precision) or, for
+lineage, the right family but a different nearest checkpoint; it is never a wrong answer. The 12 gold
+abstentions are IQ1/IQ2 files of Qwen2.5-1.5B-Instruct. The lineage misses are honest: OLMo-2's stage-2
+ingredients 1 and 2 are each closer to their sibling ingredient than to the stage-1 checkpoint they
+were both trained from, and DeepSeek-R1-Distill is nearest to Qwen2.5-Math-1.5B-Instruct rather than
+the Math base. Gold labels: of 71 third-party GGUF repos declaring one of my 9 parents, 43 had a Q8_0
+file bit-identical to my own conversion and became gold; the other 28 (mostly "heretic"/"abliterated"
+variants that tag themselves as quantizations) were excluded, not scored.
+
+Every GGML type is covered; the per-type breakdown is in `bench/results/tables.md` (Q2_K 50/50,
+Q4_K_M 58/58, IQ4_XS 31/31, IQ2_XXS 6/7 with the miss an abstention).
+
+One caveat the data forced: PolyPythia runs that share *either* the initialization *or* the data order
+with `pythia-160m` (its `data-seed` and `weight-seed` variants) land at cosine 0.10 to 0.15, right at
+the threshold. A weak "related" verdict (cosine below about 0.2) therefore means shared training
+history, not necessarily copied weights; every finding below is at 0.99 or above.
+
+![own quantizations](assets/siblings.svg)
 
 ![separation chart](assets/separation.svg)
 
@@ -132,9 +196,35 @@ before the test families were scored.
 
 `node bench/census.ts fetch && node bench/census.ts report`, on the frozen list in
 `bench/census-input.json`: the 1,000 most-downloaded GGUF repos and the 1,000 most-downloaded
-text-generation safetensors repos on the Hub at {{CENSUS_TIME}} (1,971 after de-duplication).
+text-generation safetensors repos on the Hub at 2026-12-13 10:03 UTC (1,971 after de-duplication).
 
-{{CENSUS}}
+Of the 1,971 repos, 1,321 could be fingerprinted and compared; the rest are counted, not dropped.
+
+| what the card declares | checked | verdict |
+|---|---|---|
+| a quantization of X (GGUF and similar repacks) | 643 of 1,126 | **548** plain conversions of X; **89** related to X but changed beyond quantization noise (74 of them openly named uncensored/abliterated/merged variants that tagged themselves as quantizations); 6 rotated ternary requants that cannot be checked (see Limitations) |
+| a fine-tune, merge or adapter of X | 158 of 259 | **102** share X's weights and differ from it; **41** within quantization noise of X at the six probes; 15 within noise of a different upload |
+| no base model | 424 of 586 | 101 within noise of another upload, 187 derived from one, 57 match nothing in the pool, 79 have no same-shape reference |
+| (the 31 curated references themselves) | 31 | excluded from verdicts |
+
+Not checked: 569 unsupported (268 audio, image, ASR or unknown architectures; 150 GPTQ/AWQ/bitsandbytes
+int packs; 55 gated or private; 43 MoE layouts without recognizable tensors; 53 other), 111 whose
+declared base could not be read, 34 whose declared base has a different shape (distilled from a teacher,
+or pruned), 1 adapter-only.
+
+Six probes are enough to say "related" but not enough to say "identical": an abliteration that only
+touches some layers can sit between them. So every "identical" claim was re-checked with
+`modelprint deep`, which reads every layer's attention-output and down projections
+(`node bench/audit.ts`, results in `bench/results/audit.csv`, 630 MB read for 40 pairs). Of the 40
+most-downloaded candidates, **22 are identical in every layer and 18 are not**: the "uncensored" and
+"abliterated" Qwen4-35B-A3B uploads that looked identical at the probes differ from the base in 2 to
+10 layer slices, exactly the localized edits those recipes make. Most of the 22 are benign: mirrors
+(unsloth, NousResearch), official GGUFs of embedding models, Z-Image-Turbo carrying Qwen3-4B as its
+text encoder, and Olmo-3-7B-Think, whose RL stage moved its weights by only 3e-6 from the DPO
+checkpoint. One is not benign; see the next section.
+
+Per-repo verdicts with pinned SHAs: `bench/results/census.csv`. Reproduce any row with
+`node cli.ts compare <repo>@<sha> <declared>@<sha>` and `node cli.ts deep <repo> <declared>`.
 
 ## What a mismatch does and does not prove
 
@@ -157,7 +247,7 @@ consistently across all layers produces a functionally identical model with diff
   SpinQuant or the ternary Bonsai requants) changes every weight by a dense orthogonal transform; the
   result shares no elementwise structure with its source, so modelprint cannot verify those files and
   the census reports them separately instead of as mismatches.
-- Lineage is only as complete as the reference pool. The web demo ships {{N_REFS}} pinned references.
+- Lineage is only as complete as the reference pool. The web demo ships 544 pinned references.
 - Gated vendor repos (Llama, Gemma) are read from ungated mirrors whose LFS SHA-256 hashes were
   checked against the gated originals through the public API; mirrors that did not match were not used.
 

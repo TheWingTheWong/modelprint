@@ -28,6 +28,9 @@ export class HttpSource                       {
            id        ;
   bytesRead = 0;
           url        ;
+  /** Final URL after redirects (e.g. the signed CDN URL behind huggingface.co/.../resolve/...).
+   *  Reusing it means one rate-limited resolve per file instead of one per range read. */
+          resolved         ;
           opts             ;
   constructor(url        , opts              = {}) {
     this.url = url;
@@ -41,10 +44,18 @@ export class HttpSource                       {
     let lastErr         ;
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
-        const res = await f(this.url, {
-          headers: { ...(this.opts.headers ?? {}), Range: `bytes=${offset}-${offset + len - 1}` },
+        const target = this.resolved ?? this.url;
+        const res = await f(target, {
+          headers: { ...(this.resolved ? {} : this.opts.headers ?? {}), Range: `bytes=${offset}-${offset + len - 1}` },
         });
+        if (this.resolved && (res.status === 403 || res.status === 410)) { this.resolved = undefined; continue; } // signed URL expired
         if (res.status === 416) return new Uint8Array(0);
+        if (res.status === 429) {
+          const wait = Math.min(Number(res.headers.get('retry-after') ?? 30), 150);
+          await sleep(wait * 1000);
+          throw new HttpError(429, this.url);
+        }
+        if (!this.resolved && res.url && res.url !== this.url && (res.status === 206 || res.status === 200)) this.resolved = res.url;
         if (res.status !== 206 && res.status !== 200) {
           // 429/5xx are worth retrying; 4xx are not.
           if (res.status === 429 || res.status >= 500) throw new HttpError(res.status, this.url);

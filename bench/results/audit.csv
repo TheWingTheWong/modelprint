@@ -5,7 +5,6 @@ Qwen/Qwen2.5-7B-Instruct,XCurOS/XCurOS0.1-8B-Instruct,identical-to-other-upload,
 ornith-ai/Ornith-1.5-9B-GGUF,mradermacher/Ornith-1.5-9B-uncensored-GGUF,undeclared-copy (renamed),4912084,64,1.27e-4,differs-in-12,41.4,Ornith-1.5-9B-BF16.gguf,Ornith-1.5-9B-uncensored.f16.gguf
 Qwen/Qwen3-Embedding-0.6B,Qwen/Qwen3-Embedding-0.6B-GGUF,identical-to-other-upload,4841078,56,5.11e-15,identical-all-layers,10.5,model.safetensors,Qwen3-Embedding-0.6B-f16.gguf
 Qwen/Qwen3-4B,Tongyi-MAI/Z-Image-Turbo,identical-to-other-upload,3273905,72,0.00e+0,identical-all-layers,8.1,model-00001-of-00003.safetensors,text_encoder/model-00001-of-00003.safetensors
-deepseek-ai/DeepSeek-R1,unsloth/DeepSeek-V3-0324-GGUF-UD,undeclared-copy (renamed),2081148,122,3.01e-3,differs-in-3,41.7,model-00001-of-000163.safetensors,BF16/DeepSeek-V3-0324-BF16-00001-of-00030.gguf
 Qwen/Qwen3-1.7B,ilintar/moss-soundeffect-gguf,identical-to-other-upload,1910322,56,0.00e+0,identical-all-layers,20.0,model-00001-of-00002.safetensors,moss-soundeffect-2.0.gguf
 openai/gpt-oss-120b,ccharnkij/gpt-oss-120b-Uncensored,undeclared-copy (renamed),1820930,36,1.13e-3,differs-in-9,2.5,model-00000-of-00014.safetensors,model-00000-of-00014.safetensors
 mixedbread-ai/mxbai-embed-large-v1,CompendiumLabs/bge-large-en-v1.5-gguf,undeclared-copy (renamed),1819142,48,1.32e-5,differs-in-9,3.5,gguf/mxbai-embed-large-v1-f16.gguf,bge-large-en-v1.5-f16.gguf
@@ -16,20 +15,20 @@ CompendiumLabs/bge-large-en-v1.5-gguf,mixedbread-ai/mxbai-embed-large-v1,undecla
 llamafactory/tiny-random-Llama-3,ggml-org-dev/test-model-router-download,undeclared-copy (renamed),831311,4,0.00e+0,identical-all-layers,0.8,model.safetensors,test-model-router-download-F16.gguf
 HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive,unsloth/gemma-4-E4B-it-GGUF,undeclared-copy (renamed),584926,84,4.92e-3,differs-in-17,39.0,Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q6_K_P.gguf,gemma-4-E4B-it-BF16.gguf
 ggml-org/models-moved,mistralai/Mistral-7B-v0.3,undeclared-copy (renamed),550614,64,1.62e-2,identical-all-layers,6.6,mistral-7b-v0.2-iq3_s-imat.gguf,model-00001-of-00003.safetensors
-AtomicChat/Qwen4-35B-A3B-Pi-LoRA,Qwen/Qwen4-35B-A3B,identical-to-declared,401808,80,9.51e-1,differs-in-32,35.5,gguf/step-070/Qwen4-35B-A3B-Pi070-AD-Q6_K.gguf,model-00001-of-00033.safetensors
+AtomicChat/Qwen4-35B-A3B-Pi-LoRA,Qwen/Qwen4-35B-A3B,identical-to-declared,401808,50,3.33e-4,differs-in-2,34.0,gguf/step-070/Qwen4-35B-A3B-Pi070-AD-Q6_K.gguf,model-00001-of-00033.safetensors
 Kujirachan/Qwen4-35B-A3B-CHiPS-Abliterated-GGUF,unsloth/Qwen4-35B-A3B-GGUF,identical-to-declared,303274,80,9.54e-2,differs-in-8,37.0,Qwen4-35B-A3B-CHiPS-Abliterated-BF16-00001-of-00003.gguf,BF16/Qwen4-35B-A3B-BF16-00001-of-00003.gguf
 ggml-org-dev/test-model-router-download,llamafactory/tiny-random-Llama-3,undeclared-copy (renamed),295645,4,0.00e+0,identical-all-layers,0.8,test-model-router-download-F16.gguf,model.safetensors
-Esobold/EsoTest_GGUFs,XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B,undeclared-copy (renamed),271238,64,9.50e-1,differs-in-30,23.0,MiMo-V2.6-Distill-Qwen-9B-S3half-r7-merged.Q8_0.gguf,model-00001-of-00004.safetensors
+Esobold/EsoTest_GGUFs,XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B,undeclared-copy (renamed),271238,40,1.05e-4,differs-in-6,21.8,MiMo-V2.6-Distill-Qwen-9B-S3half-r7-merged.Q8_0.gguf,model-00001-of-00004.safetensors
+zai-org/GLM-4.5-Air,mr-andrey-isachenko/Tenet-106B-A12B-GLM4.5-Unslop-v3,undeclared-copy (renamed),260335,92,9.48e-4,differs-in-16,14.8,model-00001-of-00047.safetensors,lancet_basis.safetensors
 mradermacher/Qwen2.5-7B-Instruct-abliterated-i1-GGUF,bartowski/Qwen2.5-7B-Instruct-GGUF,undeclared-copy (renamed),253511,56,9.89e-3,differs-in-13,23.4,Qwen2.5-7B-Instruct-abliterated.i1-Q6_K.gguf,Qwen2.5-7B-Instruct-f16.gguf
 trl-internal-testing/tiny-random-LlamaForCausalLM,ggml-org-dev/test-model-router-download,undeclared-copy (renamed),211119,4,0.00e+0,identical-all-layers,0.8,model.safetensors,test-model-router-download-F16.gguf
 moonshotai/Kimi-K2-Instruct,nvidia/Kimi-K2-Thinking-NVFP4,undeclared-copy (renamed),185771,122,3.13e-3,differs-in-59,58.4,model-1-of-61.safetensors,model-00001-of-00119.safetensors
 unsloth/Qwen2.5-Coder-7B-Instruct,Qwen/Qwen2.5-Coder-7B-Instruct,identical-to-declared,172546,56,0.00e+0,identical-all-layers,10.2,model-00001-of-00004.safetensors,model-00001-of-00004.safetensors
 katanemo/Arch-Router-1.5B,Qwen/Qwen2.5-1.5B-Instruct,identical-to-declared,164576,56,9.12e-6,differs-in-6,4.8,model.safetensors,model.safetensors
 allenai/OLMoE-1B-7B-0125-Instruct,allenai/OLMoE-1B-7B-0125-DPO,identical-to-declared,152118,32,1.31e-5,differs-in-1,1.6,model-00001-of-00003.safetensors,model-00001-of-00003.safetensors
-benthecarman/Qwen4-35B-A3B-uncensored-GGUF,Qwen/Qwen4-35B-A3B,identical-to-declared,139028,80,9.51e-1,differs-in-40,19.0,Qwen4-35B-A3B-uncensored-Q8_0.gguf,model-00001-of-00033.safetensors
-dongfangshuo/Dongfangshuo-Qwen3.8-27B-NSFW-v4,dongfangshuo/Dongfangshuo-Qwen3.8-27B-NSFW,identical-to-other-upload,138617,128,9.71e-1,differs-in-63,35.1,Dongfangshuo-Qwen3.8-27B-NSFW-v4-Q8_0.gguf,model-00001-of-00018.safetensors
+benthecarman/Qwen4-35B-A3B-uncensored-GGUF,Qwen/Qwen4-35B-A3B,identical-to-declared,139028,50,6.58e-4,differs-in-10,17.5,Qwen4-35B-A3B-uncensored-Q8_0.gguf,model-00001-of-00033.safetensors
+dongfangshuo/Dongfangshuo-Qwen3.8-27B-NSFW-v4,dongfangshuo/Dongfangshuo-Qwen3.8-27B-NSFW,identical-to-other-upload,138617,80,3.97e-4,differs-in-15,31.5,Dongfangshuo-Qwen3.8-27B-NSFW-v4-Q8_0.gguf,model-00001-of-00018.safetensors
 unsloth/Qwen2.5-7B-Instruct,Qwen/Qwen2.5-7B-Instruct,identical-to-declared,133345,56,0.00e+0,identical-all-layers,10.2,model-00001-of-00004.safetensors,model-00001-of-00004.safetensors
-deepseek-ai/DeepSeek-V3-0324,unsloth/DeepSeek-R1-GGUF-UD,undeclared-copy (renamed),117876,122,3.01e-3,differs-in-3,41.7,model-00001-of-000163.safetensors,BF16/DeepSeek-R1-BF16-00001-of-00030.gguf
 NousResearch/Meta-Llama-3-8B-Instruct,unsloth/llama-3-8b-Instruct,undeclared-copy (renamed),109420,64,0.00e+0,identical-all-layers,9.5,model-00001-of-00004.safetensors,model-00001-of-00004.safetensors
 unsloth/Qwen3-Embedding-4B,Qwen/Qwen3-Embedding-4B-GGUF,identical-to-other-upload,105404,72,1.68e-14,identical-all-layers,16.1,model-00001-of-00002.safetensors,Qwen3-Embedding-4B-f16.gguf
 allenai/Olmo-3-7B-Instruct,allenai/Olmo-3-7B-Instruct-DPO,identical-to-declared,104691,64,7.71e-6,differs-in-1,7.8,model-00001-of-00003.safetensors,model-00001-of-00003.safetensors
@@ -39,3 +38,4 @@ unsloth/Qwen2.5-14B-Instruct,Qwen/Qwen2.5-14B-Instruct,identical-to-declared,760
 peft-internal-testing/tiny-random-LlamaForCausalLM,ggml-org-dev/test-model-router-download,undeclared-copy (renamed),75842,4,0.00e+0,identical-all-layers,0.8,model.safetensors,test-model-router-download-F16.gguf
 borisbat/dasllama-formats,unsloth/Qwen3-1.7B-GGUF,undeclared-copy (renamed),73145,56,1.44e-15,identical-all-layers,19.9,canary-qwen-2.5b/canary-qwen-2.5b-decoder-f16.gguf,Qwen3-1.7B-BF16.gguf
 dongfangshuo/Dongfangshuo-Qwen3.8-Flash-Next-NSFW,huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF,identical-to-other-upload,72473,96,3.35e-4,differs-in-18,26.8,UD-Q4_K_XL/Dongfangshuo-Qwen3.8-Flash-Next-NSFW-UD-Q4_K_XL-00001-of-00004.gguf,unsloth-Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf
+OVHaiLLM/Olala-v1.0-mini-7A1B,OVHaiLLM/Olala-v1.0-mini-7A1B-SFT,identical-to-declared,69349,36,1.01e-6,identical-all-layers,1.1,model.safetensors,model.safetensors

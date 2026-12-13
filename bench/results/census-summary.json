@@ -4,31 +4,31 @@
   "repos": 1971
  },
  "categories": {
-  "confirmed": 643,
+  "confirmed": 650,
   "unsupported": 569,
-  "modified": 97,
+  "modified": 89,
   "unverifiable": 111,
   "family-mismatch": 6,
-  "undeclared-copy": 94,
-  "undeclared-derivative": 195,
-  "no-comparable-reference": 78,
+  "undeclared-copy": 101,
+  "undeclared-derivative": 187,
+  "no-comparable-reference": 79,
   "identical-to-declared": 41,
   "shape-differs": 34,
-  "identical-to-other-upload": 14,
+  "identical-to-other-upload": 15,
   "original-or-unreferenced": 57,
   "reference": 31,
   "adapter-only": 1
  },
  "byGroup": {
   "repack": {
-   "confirmed": 540,
-   "modified": 97,
+   "confirmed": 548,
+   "modified": 89,
    "family-mismatch": 6
   },
   "fine-tune": {
-   "confirmed": 103,
+   "confirmed": 102,
    "identical-to-declared": 41,
-   "identical-to-other-upload": 14
+   "identical-to-other-upload": 15
   }
  },
  "unsupportedReasons": {

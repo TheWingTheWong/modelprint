@@ -96,7 +96,8 @@ export function identify(q             , refs       )          {
     z = Math.min(z, zz);
     if (zz < Z_MIN) tied.push(c);
   }
-  const exact = best.dist <= EXACT_FACTOR * noise;
+  // both sides contribute quantization noise (an FP8 or GGUF reference is itself quantized)
+  const exact = best.dist <= EXACT_FACTOR * Math.max(noise, expectedNoise(best.ref.fp));
   if (exact && !tied.length) return { ...base, status: 'exact', best, related, z };
   if (exact) return { ...base, status: 'ambiguous', best, related, tied, z };
   // Not a pure quantization of any reference: further-trained descendant, or a merge of two references.

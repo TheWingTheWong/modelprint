@@ -43,3 +43,21 @@ export function decodeF32(bytes            , n        )               {
   for (let i = 0; i < n; i++) out[i] = dv.getFloat32(4 * i, true);
   return out;
 }
+
+const F8E4M3 = (() => {
+  const t = new Float32Array(256);
+  for (let b = 0; b < 256; b++) {
+    const s = b & 0x80 ? -1 : 1, e = (b >> 3) & 15, m = b & 7;
+    if (e === 15 && m === 7) t[b] = NaN;
+    else if (e === 0) t[b] = s * (m / 8) * 2 ** -6;
+    else t[b] = s * (1 + m / 8) * 2 ** (e - 7);
+  }
+  return t;
+})();
+
+/** OCP FP8 E4M3 (finite-only variant used by PyTorch float8_e4m3fn). */
+export function decodeF8E4M3(bytes            , n        )               {
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = F8E4M3[bytes[i]];
+  return out;
+}

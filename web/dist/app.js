@@ -2,7 +2,7 @@
 import { repoInfo, pickFiles, openRepo, parseRef,              } from './src/hf.js';
 import { BlobSource } from './src/source.js';
 import { openFile } from './src/model.js';
-import { fingerprint, compare,                  } from './src/fingerprint.js';
+import { fingerprint, compare, normSig,                  } from './src/fingerprint.js';
 import { identify,                        } from './src/match.js';
 import { parseDb } from './src/refs.js';
 import { describe, fmtDist } from './src/report.js';
@@ -19,7 +19,7 @@ function setStatus(s        ) { status.textContent = s; }
 
 async function refsFor(sig        )                 {
   index ??= await (await fetch('refs/index.json')).json();
-  const f = index .sigs[sig];
+  const f = index .sigs[normSig(sig)];
   if (!f) return [];
   return parseDb(await (await fetch(`refs/${f}`)).text()).refs;
 }

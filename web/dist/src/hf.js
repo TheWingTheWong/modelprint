@@ -3,7 +3,7 @@
 import { HttpSource,                                   } from './source.js';
 import { parseSafetensors } from './safetensors.js';
 import { parseGguf } from './gguf.js';
-import { fromGguf, fromSafetensors, fromTorch,                             } from './model.js';
+import { fromGguf, fromSafetensors, fromTorch, dropTrailing,                             } from './model.js';
 import { parseTorchZip } from './torchzip.js';
 
 export const HUB = 'https://huggingface.co';
@@ -71,8 +71,11 @@ function ggufRank(name        )         {
   return 99;
 }
 
+/** GGUF files that are not the main language model of a repo. */
+export const EXCLUDED_GGUF = /mmproj|imatrix|vision|draft|dflash|eagle|ngram|engram|mtp|unet|vae|clip|t5xxl|text_encoder|encoder/i;
+
                   
-                                                    
+                                                                             
                                             
                                       
                        
@@ -80,7 +83,7 @@ function ggufRank(name        )         {
 
 export function pickFiles(siblings           )       {
   const names = siblings.map((s) => s.rfilename);
-  const ggufs = names.filter((n) => n.endsWith('.gguf') && !/mmproj|imatrix|vision|draft/i.test(n));
+  const ggufs = names.filter((n) => n.endsWith('.gguf') && !EXCLUDED_GGUF.test(n));
   const st = names.filter((n) => n.endsWith('.safetensors'));
   if (st.length && !ggufs.length) {
     if (names.includes('adapter_model.safetensors') && !st.some((n) => /^model/.test(n))) return { kind: 'adapter' };
@@ -97,9 +100,15 @@ export function pickFiles(siblings           )       {
       if (!stems.has(stem)) stems.set(stem, []);
       stems.get(stem) .push(g);
     }
-    const best = [...stems.keys()].sort((a, b) => ggufRank(a) - ggufRank(b) || a.localeCompare(b))[0];
+    // prefer root-level files (or quant-named folders such as unsloth's BF16/), then the best quant
+    const depth = (f        ) => (f.includes('/') && !/^(BF16|F16|Q\d|IQ\d|UD-)/i.test(f) ? 1 : 0);
+    const best = [...stems.keys()].sort((a, b) => depth(a) - depth(b) || ggufRank(a) - ggufRank(b) || a.localeCompare(b))[0];
+    const order = [...stems.keys()].sort((a, b) => depth(a) - depth(b) || ggufRank(a) - ggufRank(b) || a.localeCompare(b));
     const r = ggufRank(best);
-    return { kind: 'gguf', files: stems.get(best) .sort(), quant: r < 99 ? GGUF_PREF[r] : 'unknown' };
+    // alternates: the best file of every other "model" in the repo (sidecars such as per-layer embeddings,
+    // drafts or encoders sometimes share the quant suffix), tried if the first has no decoder layers
+    const alternates = order.slice(1).filter((st) => st.replace(/[-_.](BF16|F16|F32|Q\d\w*|IQ\d\w*)\.gguf$/i, '') !== best.replace(/[-_.](BF16|F16|F32|Q\d\w*|IQ\d\w*)\.gguf$/i, '')).slice(0, 2).map((st) => stems.get(st) .sort());
+    return { kind: 'gguf', files: stems.get(best) .sort(), quant: r < 99 ? GGUF_PREF[r] : 'unknown', ...(alternates.length ? { alternates } : {}) };
   }
   if (names.includes('adapter_model.bin')) return { kind: 'adapter' };
   const bins = names.filter((n) => /^pytorch_model(-\d{5}-of-\d{5})?\.bin$/.test(n));
@@ -130,19 +139,48 @@ export async function openRepo(id        , rev = 'main', o             = {}, fil
   const srcs               = urls.map((u) => new HttpSource(u, { ...o, headers: headers(o) }));
   let model       ;
   if (pick.kind === 'gguf') {
+    for (const alt of [pick.files, ...(pick.alternates ?? [])]) {
+      const parsed0 = await pool(alt.map((f) => new HttpSource(fileUrl(info.id, info.sha, f), { ...o, headers: headers(o) })), 4, parseGguf);
+      const ms0 = await Promise.all(parsed0.map(fromGguf));
+      if (ms0.some((m) => m.tensors.size)) { if (alt !== pick.files) { pick.files = alt; urls.splice(0, urls.length, ...alt.map((f) => fileUrl(info.id, info.sha, f))); srcs.splice(0, srcs.length, ...parsed0.map((p) => p.src)); } break; }
+    }
     const parsed = await pool(srcs, 4, parseGguf);
     const ms = await Promise.all(parsed.map(fromGguf));
     model = ms[0];
     for (const m of ms.slice(1)) for (const [k, v] of m.tensors) model.tensors.set(k, v              );
     model.sources = srcs;
-    if (ms.length > 1) { delete model.unsupported; model.nLayers = Math.max(...ms.map((m) => m.nLayers)); if (!model.tensors.size) model.unsupported = ms[0].unsupported; }
+    if (ms.length > 1) {
+      delete model.unsupported;
+      model.nLayers = Math.max(...ms.map((m) => m.nLayers));
+      const blocks = Number(parsed[0].kv.get(`${model.arch}.block_count`) ?? 0);
+      if (model.nextn && blocks > model.nextn) dropTrailing(model, blocks - model.nextn);
+      if (!model.tensors.size) model.unsupported = ms[0].unsupported;
+    }
   } else if (pick.kind === 'torch') {
     const sizes = pick.files.map((f) => { const s = info.siblings.find((x) => x.rfilename === f); return s?.lfs?.size ?? s?.size; });
     model = await fromTorch(await pool(srcs.map((s, i) => [s, sizes[i]]         ), 4, ([s, n]) => parseTorchZip(s, n)));
   } else {
     model = await fromSafetensors(await pool(srcs, 4, parseSafetensors));
   }
+  if (pick.kind !== 'gguf') await trimNextn(model, info, o);
   return { info, pick, model, urls };
+}
+
+/** HF checkpoints of models with multi-token prediction (GLM, DeepSeek) keep those blocks as extra
+ *  trailing model.layers.N; config.json says how many. GGUF conversions drop/flag them the same way. */
+async function trimNextn(model       , info          , o            )                {
+  if (!info.siblings.some((s) => s.rfilename === 'config.json')) return;
+  try {
+    const f = o.fetchImpl ?? fetch;
+    const res = await f(fileUrl(info.id, info.sha, 'config.json'), { headers: headers(o) });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    const c = cfg.text_config ?? cfg;
+    const k = Number(c.num_nextn_predict_layers ?? c.num_mtp_layers ?? 0);
+    const n = Number(c.num_hidden_layers ?? 0);
+    if (k > 0 && n > 0 && model.nLayers > n) dropTrailing(model, n);
+    else if (k > 0 && n > 0 && model.nLayers === n + k) dropTrailing(model, n);
+  } catch {}
 }
 
 /** Parse "org/name", "org/name@rev", "org/name:file.gguf" or a full hf URL. */

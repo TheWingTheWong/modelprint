@@ -3,7 +3,7 @@
 import { openRepo, parseRef } from './src/hf.ts';
 import { fileSource } from './src/source.ts';
 import { openFile } from './src/model.ts';
-import { fingerprint, compare, type Fingerprint } from './src/fingerprint.ts';
+import { fingerprint, compare, normSig, type Fingerprint } from './src/fingerprint.ts';
 import { identify } from './src/match.ts';
 import { deepCompare } from './src/deep.ts';
 import { QUANT_NOISE, EXACT_FACTOR } from './src/thresholds.ts';
@@ -59,9 +59,14 @@ async function main() {
     const ri = args.indexOf('--refs');
     const dbPath = ri >= 0 ? args.splice(ri, 2)[1] : new URL('./data/refs.json', import.meta.url);
     const db = parseDb(await readFile(dbPath, 'utf8'));
+    const index = ri >= 0 ? undefined : JSON.parse(await readFile(new URL('./web/refs/index.json', import.meta.url), 'utf8').catch(() => '{"sigs":{}}'));
     for (const ref of args) {
       const { label, fp } = await fpOf(ref);
-      const v = identify(fp, db.refs.filter((r) => !label.startsWith(`${r.id}@`)));
+      // curated references + the census reference shard for this shape (same data the web page uses)
+      const refs = [...db.refs];
+      const shard = index?.sigs[normSig(fp.sig)];
+      if (shard) for (const r of parseDb(await readFile(new URL(`./web/refs/${shard}`, import.meta.url), 'utf8')).refs) if (!refs.some((x) => x.id === r.id)) refs.push(r);
+      const v = identify(fp, refs.filter((r) => !label.startsWith(`${r.id}@`)));
       console.log(`\n${label}  [${fp.format}${fp.fileType ? ' ' + fp.fileType : ''}, ${(fp.bytesRead / 1e6).toFixed(1)} MB read]`);
       console.log(`  verdict: ${v.status}`);
       for (const l of describe(v)) console.log(`  ${l}`);
