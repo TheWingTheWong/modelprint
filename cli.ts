@@ -4,6 +4,10 @@ import { openRepo, parseRef } from './src/hf.ts';
 import { fileSource } from './src/source.ts';
 import { openFile } from './src/model.ts';
 import { fingerprint, compare, type Fingerprint } from './src/fingerprint.ts';
+import { identify } from './src/match.ts';
+import { parseDb } from './src/refs.ts';
+import { describe } from './src/report.ts';
+import { readFile } from 'node:fs/promises';
 
 async function fpOf(ref: string): Promise<{ label: string; fp: Fingerprint }> {
   if (/^(\.|\/)/.test(ref) || ref.endsWith('.gguf') && !ref.includes('/') ) {
@@ -29,7 +33,20 @@ async function main() {
       }
     return;
   }
-  console.log('usage: modelprint compare <ref> <ref> [...]');
+  if (cmd === 'id' && args.length >= 1) {
+    const ri = args.indexOf('--refs');
+    const dbPath = ri >= 0 ? args.splice(ri, 2)[1] : new URL('./data/refs.json', import.meta.url);
+    const db = parseDb(await readFile(dbPath, 'utf8'));
+    for (const ref of args) {
+      const { label, fp } = await fpOf(ref);
+      const v = identify(fp, db.refs.filter((r) => !label.startsWith(`${r.id}@`)));
+      console.log(`\n${label}  [${fp.format}${fp.fileType ? ' ' + fp.fileType : ''}, ${(fp.bytesRead / 1e6).toFixed(1)} MB read]`);
+      console.log(`  verdict: ${v.status}`);
+      for (const l of describe(v)) console.log(`  ${l}`);
+    }
+    return;
+  }
+  console.log('usage: modelprint id <ref|file> [...] [--refs refs.json]\n       modelprint compare <ref> <ref> [...]');
   process.exit(2);
 }
 main().catch((e) => { console.error(String(e?.stack ?? e)); process.exit(1); });

@@ -80,10 +80,13 @@ export class BufferSource implements ByteSource {
   }
 }
 
+const OPEN_FILES = new Set<unknown>();
+
 /** Local file source (Node only; imported lazily so the browser bundle never touches node:fs). */
 export async function fileSource(path: string): Promise<ByteSource> {
   const fs = await import('node:fs/promises');
   const fh = await fs.open(path, 'r');
+  OPEN_FILES.add(fh); // keep a strong reference; handles are closed at process exit
   const src: ByteSource = {
     id: path,
     bytesRead: 0,

@@ -1,0 +1,108 @@
+[
+ {
+  "id": "Qwen/Qwen2.5-0.5B"
+ },
+ {
+  "id": "Qwen/Qwen2.5-0.5B-Instruct"
+ },
+ {
+  "id": "Qwen/Qwen2.5-Coder-0.5B"
+ },
+ {
+  "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct"
+ },
+ {
+  "id": "Qwen/Qwen2-0.5B"
+ },
+ {
+  "id": "Qwen/Qwen2-0.5B-Instruct"
+ },
+ {
+  "id": "Qwen/Qwen2.5-1.5B"
+ },
+ {
+  "id": "Qwen/Qwen2.5-1.5B-Instruct"
+ },
+ {
+  "id": "Qwen/Qwen2.5-Math-1.5B"
+ },
+ {
+  "id": "Qwen/Qwen2.5-Math-1.5B-Instruct"
+ },
+ {
+  "id": "Qwen/Qwen2.5-Coder-1.5B"
+ },
+ {
+  "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+ },
+ {
+  "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+ },
+ {
+  "id": "Qwen/Qwen2-1.5B"
+ },
+ {
+  "id": "Qwen/Qwen2-1.5B-Instruct"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM2-135M"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM2-135M-Instruct"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM-135M"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM-135M-Instruct"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM2-360M"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM2-360M-Instruct"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM-360M"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM-360M-Instruct"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM2-1.7B"
+ },
+ {
+  "id": "HuggingFaceTB/SmolLM2-1.7B-Instruct"
+ },
+ {
+  "id": "allenai/OLMo-2-0425-1B"
+ },
+ {
+  "id": "allenai/OLMo-2-0425-1B-RLVR1"
+ },
+ {
+  "id": "allenai/OLMo-2-0425-1B-Instruct"
+ },
+ {
+  "id": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T"
+ },
+ {
+  "id": "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+ },
+ {
+  "id": "unsloth/Llama-3.2-1B",
+  "mirrorOf": "meta-llama/Llama-3.2-1B"
+ },
+ {
+  "id": "unsloth/Llama-3.2-1B-Instruct",
+  "mirrorOf": "meta-llama/Llama-3.2-1B-Instruct"
+ },
+ {
+  "id": "unsloth/Llama-3.2-3B",
+  "mirrorOf": "meta-llama/Llama-3.2-3B"
+ },
+ {
+  "id": "unsloth/Llama-3.2-3B-Instruct",
+  "mirrorOf": "meta-llama/Llama-3.2-3B-Instruct"
+ }
+]
