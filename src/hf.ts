@@ -80,7 +80,7 @@ export type Pick =
 
 export function pickFiles(siblings: Sibling[]): Pick {
   const names = siblings.map((s) => s.rfilename);
-  const ggufs = names.filter((n) => n.endsWith('.gguf') && !/mmproj|imatrix|vision|draft/i.test(n));
+  const ggufs = names.filter((n) => n.endsWith('.gguf') && !/mmproj|imatrix|vision|draft|ngram|engram|mtp|unet|vae|clip|t5xxl|text_encoder|encoder/i.test(n));
   const st = names.filter((n) => n.endsWith('.safetensors'));
   if (st.length && !ggufs.length) {
     if (names.includes('adapter_model.safetensors') && !st.some((n) => /^model/.test(n))) return { kind: 'adapter' };
@@ -97,7 +97,9 @@ export function pickFiles(siblings: Sibling[]): Pick {
       if (!stems.has(stem)) stems.set(stem, []);
       stems.get(stem)!.push(g);
     }
-    const best = [...stems.keys()].sort((a, b) => ggufRank(a) - ggufRank(b) || a.localeCompare(b))[0];
+    // prefer root-level files (or quant-named folders such as unsloth's BF16/), then the best quant
+    const depth = (f: string) => (f.includes('/') && !/^(BF16|F16|Q\d|IQ\d|UD-)/i.test(f) ? 1 : 0);
+    const best = [...stems.keys()].sort((a, b) => depth(a) - depth(b) || ggufRank(a) - ggufRank(b) || a.localeCompare(b))[0];
     const r = ggufRank(best);
     return { kind: 'gguf', files: stems.get(best)!.sort(), quant: r < 99 ? GGUF_PREF[r] : 'unknown' };
   }

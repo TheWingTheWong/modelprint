@@ -27,19 +27,29 @@ export interface Fingerprint {
 }
 
 export type ProbeSet = 'A' | 'B';
+// Each probe is a list of interchangeable tensor variants, tried in order; the key records the variant
+// used so only like is compared with like. Plain dense names keep their historic keys.
 const PROBES: Record<ProbeSet, { fracs: number[]; roles: Role[][] }> = {
-  A: { fracs: [0.25, 0.5, 0.75], roles: [['down'], ['o']] },
+  A: { fracs: [0.25, 0.5, 0.75], roles: [['down', 'down_sh', 'down_e0'], ['o', 'o_lin', 'o_b']] },
   B: { fracs: [0.375, 0.625, 0.875], roles: [['up', 'gate'], ['v']] },
 };
 
 export function probeKeys(m: Model, set: ProbeSet = 'A'): { key: string; canon: string; layer: number }[] {
   const out: { key: string; canon: string; layer: number }[] = [];
   const p = PROBES[set];
+  const span = Math.max(1, Math.ceil(m.nLayers / 8));
   for (const f of p.fracs) {
-    const layer = Math.min(m.nLayers - 1, Math.floor(m.nLayers * f));
+    const target = Math.min(m.nLayers - 1, Math.floor(m.nLayers * f));
     for (const alts of p.roles) {
-      const role = alts.find((r) => m.tensors.has(`L${layer}.${r}`));
-      if (role) out.push({ key: `${Math.round(f * 1000) / 10}%.${alts[0]}`, canon: `L${layer}.${role}`, layer });
+      // nearest layer to the target depth that has one of the variants (hybrid/MoE stacks skip some)
+      found: for (const role of alts)
+        for (let d = 0; d <= span; d++)
+          for (const layer of d ? [target - d, target + d] : [target]) {
+            if (layer < 0 || layer >= m.nLayers || !m.tensors.has(`L${layer}.${role}`)) continue;
+            const key = `${Math.round(f * 1000) / 10}%.${role === alts[0] ? alts[0] : role}${layer === target ? '' : `@L${layer}`}`;
+            out.push({ key, canon: `L${layer}.${role}`, layer });
+            break found;
+          }
     }
   }
   return out;
@@ -47,7 +57,9 @@ export function probeKeys(m: Model, set: ProbeSet = 'A'): { key: string; canon: 
 
 export function signature(m: Model): string {
   const d = m.tensors.get(`L0.down`), o = m.tensors.get(`L0.o`);
-  return `L${m.nLayers}|down${d ? `${d.rows}x${d.cols}` : '-'}|o${o ? `${o.rows}x${o.cols}` : '-'}`;
+  if (d || o) return `L${m.nLayers}|down${d ? `${d.rows}x${d.cols}` : '-'}|o${o ? `${o.rows}x${o.cols}` : '-'}`;
+  // MoE / hybrid stacks: describe the probe tensors instead
+  return `L${m.nLayers}|` + probeKeys(m).map((k) => { const t = m.tensors.get(k.canon)!; return `${k.canon.split('.')[1]}${t.rows}x${t.cols}`; }).join('|');
 }
 
 /** Alternating row/column L2 balancing, in place. Invariant to D1 * X * D2 at the fixed point. */

@@ -5,6 +5,7 @@ import { fingerprint, type Fingerprint, type ProbeSet } from './fingerprint.ts';
 import { fromJSON, toJSON } from './fpio.ts';
 
 const DIR = new URL('../.cache/fp/', import.meta.url);
+const CACHE_V = 2; // bump to retry cached errors after adding format/architecture support
 
 export interface CachedFp { ref: string; id: string; sha: string; file?: string; quant?: string; declared: { relation: string; id: string }[]; fp?: Fingerprint; error?: string; kind: string }
 
@@ -15,7 +16,7 @@ export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promi
   const path = new URL(encodeURIComponent(key) + '.json', DIR);
   try {
     const j = JSON.parse(await readFile(path, 'utf8'));
-    if (j.error && /pickle-only/.test(j.error)) throw new Error('stale: .bin now supported');
+    if (j.error && (j.v ?? 1) < CACHE_V) throw new Error('stale error from an older version');
     if (j.fp) j.fp = fromJSON(j.fp);
     return j;
   } catch {}
@@ -32,6 +33,6 @@ export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promi
   }
   // only cache pinned-content results (errors that look transient are not cached)
   if (!(out.error && /HTTP (429|5\d\d)|fetch failed|ECONN|timeout/i.test(out.error)))
-    await writeFile(path, JSON.stringify({ ...out, fp: out.fp ? toJSON(out.fp) : undefined }));
+    await writeFile(path, JSON.stringify({ ...out, v: CACHE_V, fp: out.fp ? toJSON(out.fp) : undefined }));
   return out;
 }

@@ -7,7 +7,7 @@ import { parseGguf, readGgufRows, type GgufFile, type GgufTensor } from './gguf.
 import { TYPE_NAME, isSupported, rowBytes } from './quant.ts';
 import { readTorchRows, type TorchFile } from './torchzip.ts';
 
-export type Role = 'down' | 'o' | 'v' | 'up' | 'gate';
+export type Role = 'down' | 'o' | 'v' | 'up' | 'gate' | 'down_sh' | 'down_e0' | 'o_lin' | 'o_b';
 
 export interface TensorView {
   rows: number;
@@ -36,9 +36,12 @@ const HF_ROLE: [RegExp, Role][] = [
   [/^(self_attn\.v_proj|attention\.wv|attn\.v_proj)\.weight$/, 'v'],
   [/^(mlp\.up_proj|feed_forward\.w3|mlp\.w3)\.weight$/, 'up'],
   [/^(mlp\.gate_proj|feed_forward\.w1|mlp\.w1)\.weight$/, 'gate'],
+  [/^mlp\.shared_experts?\.down_proj\.weight$/, 'down_sh'],
+  [/^(mlp|block_sparse_moe)\.experts\.0\.(down_proj|w2)\.weight$/, 'down_e0'],
+  [/^linear_attn\.out_proj\.weight$/, 'o_lin'],
 ];
-const GG_ROLE: Record<string, Role> = { ffn_down: 'down', attn_output: 'o', attn_v: 'v', ffn_up: 'up', ffn_gate: 'gate' };
-const SKIP = /(vision|visual|audio|mm_projector|multi_modal|image|encoder\.|mtp|nextn)/i;
+const GG_ROLE: Record<string, Role> = { ffn_down: 'down', attn_output: 'o', attn_v: 'v', ffn_up: 'up', ffn_gate: 'gate', ffn_down_shexp: 'down_sh', ffn_down_exps: 'down_e0', ssm_out: 'o_lin', attn_output_b: 'o_b' };
+const SKIP = /(vision|visual|audio|mm_projector|multi_modal|image|encoder\.|mtp|nextn|draft)/i;
 
 function hfCanon(name: string): string | undefined {
   if (SKIP.test(name)) return undefined;
@@ -70,7 +73,8 @@ export async function fromSafetensors(files: StFile[]): Promise<Model> {
       if (/experts?\./.test(t.name)) experts = true;
       const c = hfCanon(t.name);
       if (!c || t.shape.length !== 2) continue;
-      m.tensors.set(c, stView(f, t));
+      const sc = f.tensors.get(t.name.replace(/\.weight$/, '.weight_scale_inv'));
+      m.tensors.set(c, stView(f, t, sc));
     }
   }
   return finish(m, experts);
@@ -89,8 +93,20 @@ export async function fromTorch(files: TorchFile[]): Promise<Model> {
   return finish(m, experts);
 }
 
-function stView(f: StFile, t: StTensor): TensorView {
-  return { rows: t.shape[0], cols: t.shape[1], storage: t.dtype, read: (r0, n) => readStRows(f, t, r0, n) };
+function stView(f: StFile, t: StTensor, scaleInv?: StTensor): TensorView {
+  const read = async (r0: number, n: number) => {
+    const x = await readStRows(f, t, r0, n);
+    if (scaleInv && scaleInv.shape.length === 2) {
+      // block-wise FP8 scales (e.g. 128x128): W = Q * S[r / br, c / bc]
+      const br = Math.ceil(t.shape[0] / scaleInv.shape[0]), bc = Math.ceil(t.shape[1] / scaleInv.shape[1]);
+      const r1 = Math.floor(r0 / br), r2 = Math.floor((r0 + n - 1) / br);
+      const S = await readStRows(f, scaleInv, r1, r2 - r1 + 1);
+      const C = t.shape[1], SC = scaleInv.shape[1];
+      for (let i = 0; i < n; i++) for (let j = 0; j < C; j++) x[i * C + j] *= S[(Math.floor((r0 + i) / br) - r1) * SC + Math.floor(j / bc)];
+    }
+    return x;
+  };
+  return { rows: t.shape[0], cols: t.shape[1], storage: t.dtype, read };
 }
 
 const FILE_TYPE: Record<number, string> = { 0: 'F32', 1: 'F16', 2: 'Q4_0', 3: 'Q4_1', 7: 'Q8_0', 8: 'Q5_0', 9: 'Q5_1', 10: 'Q2_K', 11: 'Q3_K_S', 12: 'Q3_K_M', 13: 'Q3_K_L', 14: 'Q4_K_S', 15: 'Q4_K_M', 16: 'Q5_K_S', 17: 'Q5_K_M', 18: 'Q6_K', 19: 'IQ2_XXS', 20: 'IQ2_XS', 21: 'Q2_K_S', 22: 'IQ3_XS', 23: 'IQ3_XXS', 24: 'IQ1_S', 25: 'IQ4_NL', 26: 'IQ3_S', 27: 'IQ3_M', 28: 'IQ2_S', 29: 'IQ2_M', 30: 'IQ4_XS', 31: 'IQ1_M', 32: 'BF16', 36: 'TQ1_0', 37: 'TQ2_0', 38: 'MXFP4' };
@@ -110,8 +126,8 @@ export async function fromGguf(f: GgufFile): Promise<Model> {
   for (const t of f.tensors.values()) {
     if (/_exps\./.test(t.name)) experts = true;
     const c = ggCanon(t.name);
-    if (!c || t.ne.length !== 2) continue;
-    m.tensors.set(c, ggView(f, t));
+    if (!c || !(t.ne.length === 2 || (t.ne.length === 3 && c.endsWith('.down_e0')))) continue;
+    m.tensors.set(c, ggView(f, t)); // 3-D expert tensors: rows of expert 0 come first
   }
   return finish(m, experts);
 }
