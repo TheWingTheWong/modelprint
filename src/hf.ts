@@ -71,6 +71,9 @@ function ggufRank(name: string): number {
   return 99;
 }
 
+/** GGUF files that are not the main language model of a repo. */
+export const EXCLUDED_GGUF = /mmproj|imatrix|vision|draft|dflash|eagle|ngram|engram|mtp|unet|vae|clip|t5xxl|text_encoder|encoder/i;
+
 export type Pick =
   | { kind: 'gguf'; files: string[]; quant: string; alternates?: string[][] }
   | { kind: 'safetensors'; files: string[] }
@@ -80,7 +83,7 @@ export type Pick =
 
 export function pickFiles(siblings: Sibling[]): Pick {
   const names = siblings.map((s) => s.rfilename);
-  const ggufs = names.filter((n) => n.endsWith('.gguf') && !/mmproj|imatrix|vision|draft|ngram|engram|mtp|unet|vae|clip|t5xxl|text_encoder|encoder/i.test(n));
+  const ggufs = names.filter((n) => n.endsWith('.gguf') && !EXCLUDED_GGUF.test(n));
   const st = names.filter((n) => n.endsWith('.safetensors'));
   if (st.length && !ggufs.length) {
     if (names.includes('adapter_model.safetensors') && !st.some((n) => /^model/.test(n))) return { kind: 'adapter' };
@@ -159,7 +162,25 @@ export async function openRepo(id: string, rev = 'main', o: HubOptions = {}, fil
   } else {
     model = await fromSafetensors(await pool(srcs, 4, parseSafetensors));
   }
+  if (pick.kind !== 'gguf') await trimNextn(model, info, o);
   return { info, pick, model, urls };
+}
+
+/** HF checkpoints of models with multi-token prediction (GLM, DeepSeek) keep those blocks as extra
+ *  trailing model.layers.N; config.json says how many. GGUF conversions drop/flag them the same way. */
+async function trimNextn(model: Model, info: RepoInfo, o: HubOptions): Promise<void> {
+  if (!info.siblings.some((s) => s.rfilename === 'config.json')) return;
+  try {
+    const f = o.fetchImpl ?? fetch;
+    const res = await f(fileUrl(info.id, info.sha, 'config.json'), { headers: headers(o) });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    const c = cfg.text_config ?? cfg;
+    const k = Number(c.num_nextn_predict_layers ?? c.num_mtp_layers ?? 0);
+    const n = Number(c.num_hidden_layers ?? 0);
+    if (k > 0 && n > 0 && model.nLayers > n) dropTrailing(model, n);
+    else if (k > 0 && n > 0 && model.nLayers === n + k) dropTrailing(model, n);
+  } catch {}
 }
 
 /** Parse "org/name", "org/name@rev", "org/name:file.gguf" or a full hf URL. */

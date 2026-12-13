@@ -1,6 +1,6 @@
 // Node-only fingerprint cache keyed by repo@sha[:file] and probe set.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { openRepo, parseRef, type OpenedRepo } from './hf.ts';
+import { openRepo, parseRef, EXCLUDED_GGUF, type OpenedRepo } from './hf.ts';
 import { fingerprint, type Fingerprint, type ProbeSet } from './fingerprint.ts';
 import { fromJSON, toJSON } from './fpio.ts';
 
@@ -9,13 +9,15 @@ const CACHE_V = 3; // bump to retry cached errors after adding format/architectu
 
 export interface CachedFp { ref: string; id: string; sha: string; file?: string; quant?: string; declared: { relation: string; id: string }[]; fp?: Fingerprint; error?: string; kind: string }
 
-export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promise<CachedFp> {
+export async function cachedFingerprint(ref: string, set: ProbeSet = 'A', refresh = false): Promise<CachedFp> {
   const { id, rev, file } = parseRef(ref);
   await mkdir(DIR, { recursive: true });
   const key = `${id}@${rev}${file ? ':' + file : ''}#${set}`.replace(/[^\w.@#:-]/g, '_');
   const path = new URL(encodeURIComponent(key) + '.json', DIR);
   try {
+    if (refresh) throw new Error('refresh requested');
     const j = JSON.parse(await readFile(path, 'utf8'));
+    if (j.kind === 'gguf' && j.file && EXCLUDED_GGUF.test(j.file) && !file) throw new Error('stale: picked a non-main GGUF');
     if (j.error && (j.v ?? 1) < CACHE_V) throw new Error('stale error from an older version');
     if (j.kind === 'gguf' && (j.v ?? 1) < 3) throw new Error('stale: GGUF layer count now excludes nextn blocks');
     if (j.fp) j.fp = fromJSON(j.fp);

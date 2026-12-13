@@ -43,12 +43,31 @@ const HF_ROLE: [RegExp, Role][] = [
   [/^linear_attn\.out_proj\.weight$/, 'o_lin'],
 ];
 const GG_ROLE: Record<string, Role> = { ffn_down: 'down', attn_output: 'o', attn_v: 'v', ffn_up: 'up', ffn_gate: 'gate', ffn_down_shexp: 'down_sh', ffn_down_exps: 'down_e0', ssm_out: 'o_lin', attn_output_b: 'o_b' };
-const SKIP = /(vision|visual|audio|mm_projector|multi_modal|image|encoder\.|mtp|nextn|draft)/i;
+const SKIP = /(vision|visual|audio|mm_projector|multi_modal|image|encoder\.|mtp|nextn|draft|dflash|eagle)/i;
 
-function hfCanon(name: string): string | undefined {
+const LAYER_RE = /^(.*?)(?:^|\.)?(?:layers|h|blocks|block)\.(\d+)\.(.+)$/;
+
+/** Prefix (before "layers.N") of the largest decoder stack in a checkpoint; bundled draft models,
+ *  speculative heads and vision towers form smaller stacks and are ignored. */
+export function mainStackPrefix(names: Iterable<string>): string | undefined {
+  const layers = new Map<string, Set<string>>();
+  for (const n of names) {
+    if (SKIP.test(n)) continue;
+    const m = n.match(LAYER_RE);
+    if (!m) continue;
+    if (!layers.has(m[1])) layers.set(m[1], new Set());
+    layers.get(m[1])!.add(m[2]);
+  }
+  let best: string | undefined, bn = -1;
+  for (const [p, ls] of layers) if (ls.size > bn) { best = p; bn = ls.size; }
+  return best;
+}
+
+function hfCanon(name: string, prefix?: string): string | undefined {
   if (SKIP.test(name)) return undefined;
-  const m = name.match(/(?:^|\.)(?:layers|h|blocks|block)\.(\d+)\.(.+)$/);
-  if (!m) return undefined;
+  const m0 = name.match(LAYER_RE);
+  if (!m0 || (prefix !== undefined && m0[1] !== prefix)) return undefined;
+  const m = [m0[0], m0[2], m0[3]];
   for (const [re, role] of HF_ROLE) if (re.test(m[2])) return `L${m[1]}.${role}`;
   return undefined;
 }
@@ -70,10 +89,11 @@ function finish(m: Model, hasExperts: boolean): Model {
 export async function fromSafetensors(files: StFile[]): Promise<Model> {
   const m: Model = { format: 'safetensors', arch: 'unknown', nLayers: 0, tensors: new Map(), sources: files.map((f) => f.src) };
   let experts = false;
+  const prefix = mainStackPrefix(files.flatMap((f) => [...f.tensors.keys()]));
   for (const f of files) {
     for (const t of f.tensors.values()) {
       if (/experts?\./.test(t.name)) experts = true;
-      const c = hfCanon(t.name);
+      const c = hfCanon(t.name, prefix);
       if (!c || t.shape.length !== 2) continue;
       const sc = f.tensors.get(t.name.replace(/\.weight$/, '.weight_scale_inv'));
       m.tensors.set(c, stView(f, t, sc));
@@ -85,10 +105,11 @@ export async function fromSafetensors(files: StFile[]): Promise<Model> {
 export async function fromTorch(files: TorchFile[]): Promise<Model> {
   const m: Model = { format: 'torch', arch: 'unknown', nLayers: 0, tensors: new Map(), sources: files.map((f) => f.src) };
   let experts = false;
+  const prefix = mainStackPrefix(files.flatMap((f) => [...f.tensors.keys()]));
   for (const f of files)
     for (const t of f.tensors.values()) {
       if (/experts?\./.test(t.name)) experts = true;
-      const c = hfCanon(t.name);
+      const c = hfCanon(t.name, prefix);
       if (!c || t.shape.length !== 2) continue;
       m.tensors.set(c, { rows: t.shape[0], cols: t.shape[1], storage: t.dtype, read: (r0, n) => readTorchRows(f, t.name, r0, n) });
     }

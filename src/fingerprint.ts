@@ -151,8 +151,12 @@ export interface Comparison {
   min: number;
 }
 
+/** Signatures with a dense down_proj compare on layer count + down shape only, so a checkpoint whose
+ *  attention output projection is named differently in one format still matches on shared slices. */
+export const normSig = (s: string) => (/\|down\d+x\d+/.test(s) ? s.replace(/\|o[^|]*$/, '') : s);
+
 export function compare(a: Fingerprint, b: Fingerprint): Comparison {
-  if (a.sig !== b.sig) return { comparable: false, perSlice: [], median: NaN, min: NaN };
+  if (normSig(a.sig) !== normSig(b.sig)) return { comparable: false, perSlice: [], median: NaN, min: NaN };
   const bm = new Map(b.slices.map((s) => [`${s.key}|${s.rows}x${s.cols}`, s]));
   const per: { key: string; cos: number }[] = [];
   for (const s of a.slices) {

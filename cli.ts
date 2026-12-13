@@ -5,10 +5,21 @@ import { fileSource } from './src/source.ts';
 import { openFile } from './src/model.ts';
 import { fingerprint, compare, type Fingerprint } from './src/fingerprint.ts';
 import { identify } from './src/match.ts';
+import { deepCompare } from './src/deep.ts';
+import { QUANT_NOISE, EXACT_FACTOR } from './src/thresholds.ts';
+import type { Model } from './src/model.ts';
 import { parseDb } from './src/refs.ts';
 import { describe } from './src/report.ts';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+
+async function modelOf(ref: string): Promise<{ label: string; m: Model }> {
+  if (existsSync(ref)) return { label: ref, m: await openFile(await fileSource(ref)) };
+  const { id, rev, file } = parseRef(ref);
+  const r = await openRepo(id, rev, { token: process.env.HF_TOKEN }, file);
+  if (!r.model) throw new Error(`${id}: no readable weights`);
+  return { label: `${r.info.id}@${r.info.sha.slice(0, 7)}${r.pick.kind === 'gguf' ? ` [${r.pick.files[0]}]` : ''}`, m: r.model };
+}
 
 async function fpOf(ref: string): Promise<{ label: string; fp: Fingerprint }> {
   if (existsSync(ref)) {
@@ -34,6 +45,16 @@ async function main() {
       }
     return;
   }
+  if (cmd === 'deep' && args.length === 2) {
+    const [a, b] = await Promise.all(args.map(modelOf));
+    const d = await deepCompare(a.m, b.m);
+    const bound = (s: [string, string]) => EXACT_FACTOR * Math.max(QUANT_NOISE[s[0]] ?? 6e-2, QUANT_NOISE[s[1]] ?? 6e-2);
+    const over = d.filter((x) => x.dist > bound(x.storage));
+    const mb = (a.m.sources.concat(b.m.sources)).reduce((s, x) => s + x.bytesRead, 0) / 1e6;
+    console.log(`${a.label}\n${b.label}\n${d.length} layer slices compared (${mb.toFixed(1)} MB read); max distance ${Math.max(...d.map((x) => x.dist)).toExponential(2)}`);
+    console.log(over.length ? `DIFFERENT in ${over.length} slices: ${over.slice(0, 12).map((x) => `L${x.layer}.${x.role} ${x.dist.toExponential(1)}`).join(', ')}` : `identical within quantization noise in every layer`);
+    return;
+  }
   if (cmd === 'id' && args.length >= 1) {
     const ri = args.indexOf('--refs');
     const dbPath = ri >= 0 ? args.splice(ri, 2)[1] : new URL('./data/refs.json', import.meta.url);
@@ -47,7 +68,7 @@ async function main() {
     }
     return;
   }
-  console.log('usage: modelprint id <ref|file> [...] [--refs refs.json]\n       modelprint compare <ref> <ref> [...]');
+  console.log('usage: modelprint id <ref|file> [...] [--refs refs.json]\n       modelprint compare <ref> <ref> [...]\n       modelprint deep <ref> <ref>      (every layer, backs "identical" claims)');
   process.exit(2);
 }
 main().catch((e) => { console.error(String(e?.stack ?? e)); process.exit(1); });

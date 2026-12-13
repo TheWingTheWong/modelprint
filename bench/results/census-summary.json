@@ -4,42 +4,50 @@
   "repos": 1971
  },
  "categories": {
-  "shape-differs": 231,
+  "confirmed": 590,
   "unsupported": 567,
-  "confirmed": 474,
+  "modified": 115,
   "family-mismatch": 6,
-  "undeclared-derivative": 167,
-  "identical-to-declared": 44,
-  "modified": 47,
-  "unverifiable": 91,
-  "checkpoint-differs": 53,
-  "undeclared-copy": 126,
-  "no-comparable-reference": 87,
-  "original-or-unreferenced": 46,
+  "undeclared-copy": 78,
+  "identical-to-declared": 45,
+  "shape-differs": 87,
+  "unverifiable": 92,
+  "undeclared-derivative": 206,
+  "no-comparable-reference": 89,
+  "identical-to-other-upload": 13,
+  "original-or-unreferenced": 51,
   "reference": 31,
   "adapter-only": 1
  },
  "byGroup": {
   "repack": {
-   "confirmed": 403,
-   "family-mismatch": 6,
-   "modified": 47,
-   "checkpoint-differs": 18
+   "confirmed": 490,
+   "modified": 115,
+   "family-mismatch": 6
   },
   "fine-tune": {
-   "confirmed": 71,
-   "identical-to-declared": 44,
-   "checkpoint-differs": 35
+   "confirmed": 100,
+   "identical-to-declared": 45,
+   "identical-to-other-upload": 13
   }
  },
+ "unsupportedReasons": {
+  "no text-decoder layers (audio/image/ASR model or unknown architecture)": 268,
+  "unsupported GGML type": 22,
+  "no readable weight files": 26,
+  "int-packed weights (GPTQ/AWQ/bitsandbytes)": 148,
+  "gated or private": 55,
+  "other": 6,
+  "MoE without recognizable attention/shared-expert tensors": 43
+ },
  "medianMB": {
-  "p10": 0.786432,
+  "p10": 0.861696,
   "p50": 3.145728,
-  "p90": 7.077888,
+  "p90": 7.471104,
   "max": 19.6608
  },
  "declaredBaseCoverage": {
   "declared": 1385,
-  "baseFingerprinted": 1294
+  "baseFingerprinted": 1293
  }
 }

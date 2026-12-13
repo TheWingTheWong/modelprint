@@ -4,7 +4,7 @@
 import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { cachedFingerprint, type CachedFp } from '../src/cache.ts';
 import { repoInfo } from '../src/hf.ts';
-import { compare } from '../src/fingerprint.ts';
+import { normSig, compare } from '../src/fingerprint.ts';
 import { identify, expectedNoise, sameCheckpoint, type Ref } from '../src/match.ts';
 import { parseDb, serializeDb, type RefEntry } from '../src/refs.ts';
 import { RELATED_COS, EXACT_FACTOR } from '../src/thresholds.ts';
@@ -93,6 +93,10 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
   for (const r of db.refs) poolRefs.set(r.id, r);
   for (const [id, f] of fps) if (f.fp) poolRefs.set(id, { id, sha: f.sha, file: f.file, fp: f.fp });
   const refIds = new Set(db.refs.map((r) => r.id));
+  // downstream[q] = every census repo whose declared-base chain reaches q (its quants, fine-tunes, ...)
+  const children = new Map<string, string[]>();
+  for (const r of repos) for (const d of declOf(r)) { if (!children.has(d.id)) children.set(d.id, []); children.get(d.id)!.push(r.id); }
+  const downstream = (q: string) => { const out = new Set<string>(); const st = [q]; while (st.length) { for (const c of children.get(st.pop()!) ?? []) if (!out.has(c)) { out.add(c); st.push(c); } } return out; };
   const rows: any[] = [];
   for (const r of repos) {
     const f = fps.get(r.id)!;
@@ -109,7 +113,8 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
         : /no weight files|\.bin|\.pt/.test(e) ? 'no readable weight files' : /quant type/.test(e) ? 'unsupported GGML type' : 'other';
       continue;
     }
-    const others = [...poolRefs.values()].filter((p) => p.id !== r.id && p.fp.sig === f.fp!.sig);
+    const down = downstream(r.id);
+    const others = [...poolRefs.values()].filter((p) => p.id !== r.id && !down.has(p.id) && normSig(p.fp.sig) === normSig(f.fp!.sig));
     const v = identify(f.fp, others);
     row.match = v.best ? `${v.best.ref.id}@${v.best.ref.sha.slice(0, 7)}` : '';
     row.matchStatus = v.status;
@@ -126,26 +131,34 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     const b = fps.get(primary.id);
     if (!b?.fp) { row.category = 'unverifiable'; row.note = `declared base: ${b?.error ?? 'not fetched'}`; continue; }
     row.declaredSha = b.sha; if (b.mirror) row.note = `base read from verified mirror ${b.mirror.id}`;
-    const c = compare(f.fp, b.fp);
+    let c = compare(f.fp, b.fp);
+    if (!c.comparable && process.env.REFRESH !== '0') {
+      // stale cache entries from before the multi-stack / nextn fixes: re-read both before concluding
+      const [f2, b2] = await Promise.all([cachedFingerprint(r.id, 'A', true), cachedFingerprint(b.mirror?.id ?? primary.id, 'A', true)]);
+      if (f2.fp && b2.fp) { fps.set(r.id, f2); f.fp = f2.fp; b.fp = b2.fp; c = compare(f2.fp, b2.fp); }
+    }
     if (!c.comparable) { row.category = 'shape-differs'; continue; }
     row.cosDeclared = +c.median.toFixed(5);
     const noise = expectedNoise(f.fp);
     const exactToDecl = 1 - c.median <= EXACT_FACTOR * noise;
+    // 'identical' claims need a precise file: lossless storage or Q8_0 (noise <= 1e-4)
+    const identicalOk = exactToDecl && noise <= 1e-4;
     const exactOther = (v.status === 'exact' || v.status === 'ambiguous') && v.best && !sameCheckpoint(v.best.ref.fp, b.fp);
+    if (exactOther) row.identicalTo = row.match;
     if (c.median < RELATED_COS) row.category = 'family-mismatch';
-    else if (primary.relation === 'quantized') row.category = exactToDecl ? 'confirmed' : exactOther ? 'checkpoint-differs' : 'modified';
-    else row.category = exactToDecl ? 'identical-to-declared' : exactOther ? 'checkpoint-differs' : 'confirmed';
+    else if (primary.relation === 'quantized') row.category = exactToDecl ? 'confirmed' : 'modified';
+    else row.category = identicalOk ? 'identical-to-declared' : exactOther && noise <= 1e-4 ? 'identical-to-other-upload' : 'confirmed';
     row.group = primary.relation === 'quantized' ? 'repack' : 'fine-tune';
   }
   // re-check every flagged row with the disjoint probe set B
-  const FLAG = new Set(['family-mismatch', 'checkpoint-differs', 'modified', 'identical-to-declared', 'undeclared-copy', 'undeclared-derivative']);
+  const FLAG = new Set(['family-mismatch', 'identical-to-other-upload', 'modified', 'identical-to-declared', 'undeclared-copy', 'undeclared-derivative']);
   await pool(rows.filter((x) => FLAG.has(x.category)), 4, async (row) => {
     const other = row.category.startsWith('undeclared') ? row.match.split('@')[0] : row.declared.split(':').slice(1).join(':');
     const otherId = fps.get(other)?.mirror?.id ?? other;
     const [a, b] = await Promise.all([cachedFingerprint(row.id, 'B'), cachedFingerprint(otherId, 'B')]);
     if (a.fp && b.fp) { const c = compare(a.fp, b.fp); row.recheckCos = c.comparable ? +c.median.toFixed(5) : 'n/a'; }
   });
-  const cols = ['id', 'sha', 'kind', 'downloads', 'file', 'quant', 'declared', 'declaredSha', 'category', 'reason', 'group', 'cosDeclared', 'recheckCos', 'match', 'matchStatus', 'matchCos', 'z', 'bytesRead', 'note'];
+  const cols = ['id', 'sha', 'kind', 'downloads', 'file', 'quant', 'declared', 'declaredSha', 'category', 'reason', 'group', 'cosDeclared', 'recheckCos', 'identicalTo', 'match', 'matchStatus', 'matchCos', 'z', 'bytesRead', 'note'];
   const esc = (v: unknown) => { const s = v === undefined ? '' : String(typeof v === 'number' && !Number.isInteger(v) ? +v.toFixed(5) : v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   await writeFile(new URL('census.csv', RES), [cols.join(','), ...rows.map((x) => cols.map((c) => esc(x[c])).join(','))].join('\n') + '\n');
   const count = (pred: (x: any) => boolean) => rows.filter(pred).length;
@@ -159,10 +172,10 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     declaredBaseCoverage: { declared: count((x) => x.declared), baseFingerprinted: count((x) => x.declared && x.category !== 'unverifiable') },
   };
   await writeFile(new URL('census-summary.json', RES), JSON.stringify(summary, null, 1));
-  // reference pool for the browser: every fingerprinted declared base and every repo without a declared base
+  // reference pool for the browser: every fingerprinted declared base (originals add size, not lineage)
   const webRefs: RefEntry[] = [];
   const seenRef = new Set<string>();
-  for (const id of [...bases, ...repos.filter((r) => !declOf(r).length).map((r) => r.id)]) {
+  for (const id of bases) {
     const f = fps.get(id);
     if (!f?.fp || seenRef.has(id)) continue;
     seenRef.add(id);
