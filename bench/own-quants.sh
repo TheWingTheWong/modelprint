@@ -2,6 +2,8 @@
 # Ground truth I create myself: convert a pinned parent checkpoint with llama.cpp's convert_hf_to_gguf.py
 # and quantize it to 9 types with llama-quantize; keep only fingerprints (bench/results/own/) and the
 # raw-row hash of the Q8_0 file (used to gold-verify third-party uploads), then delete the GGUFs.
+# Note: for GPT-NeoX with transformers>=5 the local llama.cpp checkout needs rotary_pct to fall back to
+# partial_rotary_factor in conversion/gptneox.py (transformers renames the key).
 # Needs: work/cv (python venv with llama.cpp gguf-py, torch, transformers), work/llama.cpp, llama-quantize.
 set -euo pipefail
 cd "$(dirname "$0")/.."

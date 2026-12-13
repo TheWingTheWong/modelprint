@@ -4,6 +4,11 @@ import { createHash } from 'node:crypto';
 import { parseDb, serializeDb, type RefEntry } from '../src/refs.ts';
 
 const db = parseDb(await readFile(new URL('../data/refs.json', import.meta.url), 'utf8'));
+try {
+  const extra = parseDb(await readFile(new URL('../data/refs-census.json', import.meta.url), 'utf8'));
+  const have = new Set(db.refs.map((r) => r.id));
+  for (const r of extra.refs) if (!have.has(r.id)) { db.refs.push(r); have.add(r.id); }
+} catch {}
 const dir = new URL('../web/refs/', import.meta.url);
 await rm(dir, { recursive: true, force: true });
 await mkdir(dir, { recursive: true });

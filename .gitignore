@@ -5,3 +5,4 @@ work/
 *.gguf
 *.safetensors
 .DS_Store
+data/refs-census.json

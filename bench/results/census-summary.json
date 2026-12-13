@@ -1,0 +1,45 @@
+{
+ "input": {
+  "created": "2026-12-13T10:03:03.608Z",
+  "repos": 1971
+ },
+ "categories": {
+  "shape-differs": 231,
+  "unsupported": 567,
+  "confirmed": 474,
+  "family-mismatch": 6,
+  "undeclared-derivative": 167,
+  "identical-to-declared": 44,
+  "modified": 47,
+  "unverifiable": 91,
+  "checkpoint-differs": 53,
+  "undeclared-copy": 126,
+  "no-comparable-reference": 87,
+  "original-or-unreferenced": 46,
+  "reference": 31,
+  "adapter-only": 1
+ },
+ "byGroup": {
+  "repack": {
+   "confirmed": 403,
+   "family-mismatch": 6,
+   "modified": 47,
+   "checkpoint-differs": 18
+  },
+  "fine-tune": {
+   "confirmed": 71,
+   "identical-to-declared": 44,
+   "checkpoint-differs": 35
+  }
+ },
+ "medianMB": {
+  "p10": 0.786432,
+  "p50": 3.145728,
+  "p90": 7.077888,
+  "max": 19.6608
+ },
+ "declaredBaseCoverage": {
+  "declared": 1385,
+  "baseFingerprinted": 1294
+ }
+}

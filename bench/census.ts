@@ -6,7 +6,7 @@ import { cachedFingerprint, type CachedFp } from '../src/cache.ts';
 import { repoInfo } from '../src/hf.ts';
 import { compare } from '../src/fingerprint.ts';
 import { identify, expectedNoise, sameCheckpoint, type Ref } from '../src/match.ts';
-import { parseDb } from '../src/refs.ts';
+import { parseDb, serializeDb, type RefEntry } from '../src/refs.ts';
 import { RELATED_COS, EXACT_FACTOR } from '../src/thresholds.ts';
 
 const input = JSON.parse(await readFile(new URL('./census-input.json', import.meta.url), 'utf8'));
@@ -150,5 +150,15 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     declaredBaseCoverage: { declared: count((x) => x.declared), baseFingerprinted: count((x) => x.declared && x.category !== 'unverifiable') },
   };
   await writeFile(new URL('census-summary.json', RES), JSON.stringify(summary, null, 1));
+  // reference pool for the browser: every fingerprinted declared base and every repo without a declared base
+  const webRefs: RefEntry[] = [];
+  const seenRef = new Set<string>();
+  for (const id of [...bases, ...repos.filter((r) => !declOf(r).length).map((r) => r.id)]) {
+    const f = fps.get(id);
+    if (!f?.fp || seenRef.has(id)) continue;
+    seenRef.add(id);
+    webRefs.push({ id: f.mirror ? id : f.id, sha: f.sha, file: f.file, fp: f.fp, ...(f.mirror ? { mirrorOf: id, mirrorVerified: f.mirror.verified } : {}) });
+  }
+  await writeFile(new URL('../data/refs-census.json', import.meta.url), serializeDb(webRefs));
   console.log(JSON.stringify(summary, null, 1));
 }
