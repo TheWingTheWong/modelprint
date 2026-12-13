@@ -216,6 +216,8 @@ history, not necessarily copied weights; every finding in this README is at 0.99
 `bench/census-input.json`: the 1,000 most-downloaded GGUF repos and the 1,000 most-downloaded
 text-generation safetensors repos on the Hub at 2026-12-13 10:03 UTC (1,971 after de-duplication).
 
+![the 12 most-derived checkpoints, checked by weights](assets/families.svg)
+
 Of the 1,971 repos, 1,256 were fingerprinted and compared (31 of them the curated references); the
 other 715 are counted below, not dropped.
 
