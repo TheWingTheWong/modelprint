@@ -80,3 +80,19 @@ test('different shapes are not comparable', async () => {
   assert.equal(compare(a, b).comparable, false);
   assert.equal(identify(b, [{ id: 'a', sha: 'x', fp: a }]).status, 'no-comparable-reference');
 });
+
+test('probe selection: nearest layer with the tensor, variant recorded in the key', async () => {
+  const { probeKeys } = await import('../src/fingerprint.ts');
+  const view = { rows: 4, cols: 8, storage: 'F32', read: async () => new Float32Array(32) };
+  const tensors = new Map<string, typeof view>();
+  for (let l = 0; l < 8; l++) {
+    tensors.set(`L${l}.down_sh`, view); // MoE: no dense down anywhere
+    if (l % 4 === 3) tensors.set(`L${l}.o`, view); // hybrid: full attention only every 4th layer
+    else tensors.set(`L${l}.o_lin`, view);
+  }
+  const m = { format: 'gguf', arch: 't', nLayers: 8, tensors, sources: [] } as any;
+  const keys = probeKeys(m, 'A');
+  assert.deepEqual(keys.map((k) => k.canon), ['L2.down_sh', 'L3.o', 'L4.down_sh', 'L3.o', 'L6.down_sh', 'L7.o']);
+  assert.equal(keys[1].key, '25%.o@L3');
+  assert.equal(keys[0].key, '25%.down_sh');
+});
