@@ -52,9 +52,9 @@ gold repos verified: 43 of 71 checked (saidutta69/SmolLM2-135M-Instruct-heretic,
 |---|---|
 | confirmed | 650 |
 | unsupported | 569 |
-| undeclared-derivative | 195 |
+| related-to-another-upload | 195 |
 | unverifiable | 111 |
-| undeclared-copy | 93 |
+| matches-another-upload | 93 |
 | modified | 90 |
 | no-comparable-reference | 79 |
 | original-or-unreferenced | 57 |

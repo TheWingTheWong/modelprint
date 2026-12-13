@@ -253,17 +253,16 @@ or pruned), 1 adapter-only.
 
 The 41 / 14 / 93 "within noise" counts above are probe-level: six probes are enough to say "related"
 but not "identical", because an abliteration that touches only some layers can sit between them. So
-the most-downloaded 39 distinct candidate "identical" pairs (test fixtures and placeholders
-excluded) were re-checked with `modelprint deep`, which reads every layer's attention-output and down
-projections (`node bench/audit.ts`, `bench/results/audit.csv`, 721 MB read). **16 are bit-identical in
-every layer, 4 are within quantization noise in every layer, and 19 differ in some layers.** The 19 are
-mostly "uncensored"/"abliterated" uploads that looked identical at the probes and differ from their
-base in 2 to 17 layer slices, which is what those recipes do. Almost all of the 20 that hold up are
-benign: mirrors (unsloth, NousResearch, PrimeIntellect), official GGUFs of Qwen's embedding models,
-Z-Image-Turbo carrying Qwen3-4B as its text encoder, an audio model carrying Qwen3-1.7B, and
-Olmo-3-7B-Think, whose RL stage moved its weights by only 3e-6 from the DPO checkpoint. For
-mixture-of-experts models the deep check covers attention and the shared expert, not routed experts.
-One of the 16 is not benign: `XCurOS/XCurOS0.1-8B-Instruct`, in Findings above.
+the most-downloaded 40 of the 76 distinct candidate "identical" pairs (test fixtures and placeholders
+excluded) were re-checked with `modelprint deep`, which reads every layer's attention q, v and output
+projections and the down projection (`node bench/audit.ts`, `bench/results/audit.csv`, 734 MB read).
+**17 are bit-identical in every layer, 2 are within quantization noise in every layer, and 21 differ in
+some layers** (3 to 76 layer slices): mostly "uncensored", "abliterated" and LoRA uploads whose edits
+the six probes missed. The 19 that hold up are almost all benign: mirrors (unsloth, NousResearch,
+PrimeIntellect), official GGUFs of Qwen's embedding models, Z-Image-Turbo carrying Qwen3-4B as its text
+encoder, an audio model carrying Qwen3-1.7B, and two instruct models that sit within noise of the DPO
+checkpoint they were trained from. For mixture-of-experts models the deep check covers attention and
+the shared expert, not routed experts. One of the 17 is not benign: `XCurOS/XCurOS0.1-8B-Instruct`, in Findings above.
 
 Per-repo verdicts with pinned SHAs: `bench/results/census.csv`. Reproduce any row with
 `node cli.ts compare <repo>@<sha> <declared>@<sha>` and `node cli.ts deep <repo> <declared>`.
