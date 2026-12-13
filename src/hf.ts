@@ -72,7 +72,7 @@ function ggufRank(name: string): number {
 }
 
 export type Pick =
-  | { kind: 'gguf'; files: string[]; quant: string }
+  | { kind: 'gguf'; files: string[]; quant: string; alternates?: string[][] }
   | { kind: 'safetensors'; files: string[] }
   | { kind: 'torch'; files: string[] }
   | { kind: 'adapter' }
@@ -100,8 +100,12 @@ export function pickFiles(siblings: Sibling[]): Pick {
     // prefer root-level files (or quant-named folders such as unsloth's BF16/), then the best quant
     const depth = (f: string) => (f.includes('/') && !/^(BF16|F16|Q\d|IQ\d|UD-)/i.test(f) ? 1 : 0);
     const best = [...stems.keys()].sort((a, b) => depth(a) - depth(b) || ggufRank(a) - ggufRank(b) || a.localeCompare(b))[0];
+    const order = [...stems.keys()].sort((a, b) => depth(a) - depth(b) || ggufRank(a) - ggufRank(b) || a.localeCompare(b));
     const r = ggufRank(best);
-    return { kind: 'gguf', files: stems.get(best)!.sort(), quant: r < 99 ? GGUF_PREF[r] : 'unknown' };
+    // alternates: the best file of every other "model" in the repo (sidecars such as per-layer embeddings,
+    // drafts or encoders sometimes share the quant suffix), tried if the first has no decoder layers
+    const alternates = order.slice(1).filter((st) => st.replace(/[-_.](BF16|F16|F32|Q\d\w*|IQ\d\w*)\.gguf$/i, '') !== best.replace(/[-_.](BF16|F16|F32|Q\d\w*|IQ\d\w*)\.gguf$/i, '')).slice(0, 2).map((st) => stems.get(st)!.sort());
+    return { kind: 'gguf', files: stems.get(best)!.sort(), quant: r < 99 ? GGUF_PREF[r] : 'unknown', ...(alternates.length ? { alternates } : {}) };
   }
   if (names.includes('adapter_model.bin')) return { kind: 'adapter' };
   const bins = names.filter((n) => /^pytorch_model(-\d{5}-of-\d{5})?\.bin$/.test(n));
@@ -132,6 +136,11 @@ export async function openRepo(id: string, rev = 'main', o: HubOptions = {}, fil
   const srcs: ByteSource[] = urls.map((u) => new HttpSource(u, { ...o, headers: headers(o) }));
   let model: Model;
   if (pick.kind === 'gguf') {
+    for (const alt of [pick.files, ...(pick.alternates ?? [])]) {
+      const parsed0 = await pool(alt.map((f) => new HttpSource(fileUrl(info.id, info.sha, f), { ...o, headers: headers(o) })), 4, parseGguf);
+      const ms0 = await Promise.all(parsed0.map(fromGguf));
+      if (ms0.some((m) => m.tensors.size)) { if (alt !== pick.files) { pick.files = alt; urls.splice(0, urls.length, ...alt.map((f) => fileUrl(info.id, info.sha, f))); srcs.splice(0, srcs.length, ...parsed0.map((p) => p.src)); } break; }
+    }
     const parsed = await pool(srcs, 4, parseGguf);
     const ms = await Promise.all(parsed.map(fromGguf));
     model = ms[0];
