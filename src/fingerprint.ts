@@ -30,7 +30,7 @@ export type ProbeSet = 'A' | 'B';
 // Each probe is a list of interchangeable tensor variants, tried in order; the key records the variant
 // used so only like is compared with like. Plain dense names keep their historic keys.
 const PROBES: Record<ProbeSet, { fracs: number[]; roles: Role[][] }> = {
-  A: { fracs: [0.25, 0.5, 0.75], roles: [['down', 'down_sh', 'down_e0'], ['o', 'o_lin', 'o_b']] },
+  A: { fracs: [0.25, 0.5, 0.75], roles: [['down', 'down_sh', 'down_e0'], ['o', 'o_b', 'o_lin']] },
   B: { fracs: [0.375, 0.625, 0.875], roles: [['up', 'gate'], ['v']] },
 };
 

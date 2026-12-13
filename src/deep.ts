@@ -14,7 +14,9 @@ export async function deepCompare(a: Model, b: Model, rows = 8): Promise<LayerDi
   const jobs: Promise<void>[] = [];
   for (let l = 0; l < n; l++)
     for (const alts of ROLES) {
-      const role = alts.find((r) => a.tensors.has(`L${l}.${r}`) && b.tensors.has(`L${l}.${r}`));
+      // llama.cpp reorders the head layout of linear-attention output projections (ssm_out), so that
+      // tensor is only comparable between files of the same format
+      const role = alts.find((r) => (r !== 'o_lin' || a.format === b.format) && a.tensors.has(`L${l}.${r}`) && b.tensors.has(`L${l}.${r}`));
       if (!role) continue;
       const ta = a.tensors.get(`L${l}.${role}`)!, tb = b.tensors.get(`L${l}.${role}`)!;
       if (ta.rows !== tb.rows || ta.cols !== tb.cols) continue;

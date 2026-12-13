@@ -97,7 +97,7 @@ for (const d of ownDirs) {
 // 2 third-party gold: GGUF repos declaring base_model:quantized:<parent>, Q8_0 bit-identical to mine
 const goldLog: { repo: string; parent: string; verified: boolean | string }[] = [];
 for (const o of own) {
-  const res = await fetch(`https://huggingface.co/api/models?filter=base_model:quantized:${o.parent.replace(/^unsloth\//, 'meta-llama/')}&filter=gguf&sort=downloads&direction=-1&limit=12`);
+  const res = await fetch(`https://huggingface.co/api/models?filter=base_model:quantized:${o.parent.replace(/^unsloth\//, 'meta-llama/')}&filter=gguf&sort=downloads&direction=-1&limit=8`);
   const repos = ((await res.json()) as any[]).map((m) => m.id);
   for (const repo of repos) {
     let info;

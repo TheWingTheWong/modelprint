@@ -140,9 +140,10 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     if (!c.comparable) { row.category = 'shape-differs'; continue; }
     row.cosDeclared = +c.median.toFixed(5);
     const noise = expectedNoise(f.fp);
-    const exactToDecl = 1 - c.median <= EXACT_FACTOR * noise;
+    const noiseBoth = Math.max(noise, expectedNoise(b.fp));
+    const exactToDecl = 1 - c.median <= EXACT_FACTOR * noiseBoth;
     // 'identical' claims need a precise file: lossless storage or Q8_0 (noise <= 1e-4)
-    const identicalOk = exactToDecl && noise <= 1e-4;
+    const identicalOk = exactToDecl && noiseBoth <= 1e-4;
     const exactOther = (v.status === 'exact' || v.status === 'ambiguous') && v.best && !sameCheckpoint(v.best.ref.fp, b.fp);
     if (exactOther) row.identicalTo = row.match;
     if (c.median < RELATED_COS) row.category = 'family-mismatch';
