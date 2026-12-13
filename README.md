@@ -153,6 +153,10 @@ consistently across all layers produces a functionally identical model with diff
   fingerprinted from their attention output projections only.
 - Structural derivations (width pruning such as Minitron, depth up-scaling such as SOLAR) change the
   shapes, so those files are reported as having no comparable reference.
+- Rotation-based quantization (Hadamard or learned rotations applied before quantizing, as in QuaRot,
+  SpinQuant or the ternary Bonsai requants) changes every weight by a dense orthogonal transform; the
+  result shares no elementwise structure with its source, so modelprint cannot verify those files and
+  the census reports them separately instead of as mismatches.
 - Lineage is only as complete as the reference pool. The web demo ships {{N_REFS}} pinned references.
 - Gated vendor repos (Llama, Gemma) are read from ungated mirrors whose LFS SHA-256 hashes were
   checked against the gated originals through the public API; mirrors that did not match were not used.
