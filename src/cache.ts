@@ -1,0 +1,36 @@
+// Node-only fingerprint cache keyed by repo@sha[:file] and probe set.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { openRepo, parseRef, type OpenedRepo } from './hf.ts';
+import { fingerprint, type Fingerprint, type ProbeSet } from './fingerprint.ts';
+import { fromJSON, toJSON } from './fpio.ts';
+
+const DIR = new URL('../.cache/fp/', import.meta.url);
+
+export interface CachedFp { ref: string; id: string; sha: string; file?: string; quant?: string; declared: { relation: string; id: string }[]; fp?: Fingerprint; error?: string; kind: string }
+
+export async function cachedFingerprint(ref: string, set: ProbeSet = 'A'): Promise<CachedFp> {
+  const { id, rev, file } = parseRef(ref);
+  await mkdir(DIR, { recursive: true });
+  const key = `${id}@${rev}${file ? ':' + file : ''}#${set}`.replace(/[^\w.@#:-]/g, '_');
+  const path = new URL(encodeURIComponent(key) + '.json', DIR);
+  try {
+    const j = JSON.parse(await readFile(path, 'utf8'));
+    if (j.fp) j.fp = fromJSON(j.fp);
+    return j;
+  } catch {}
+  let r: OpenedRepo | undefined;
+  let out: CachedFp;
+  try {
+    r = await openRepo(id, rev, { token: process.env.HF_TOKEN }, file);
+    const base = { ref, id: r.info.id, sha: r.info.sha, declared: r.info.declared, kind: r.pick.kind, file: r.pick.kind === 'gguf' || r.pick.kind === 'safetensors' ? r.pick.files[0] : undefined, quant: r.pick.kind === 'gguf' ? r.pick.quant : undefined };
+    if (!r.model) out = { ...base, error: r.pick.kind === 'none' ? r.pick.reason : r.pick.kind };
+    else if (r.model.unsupported) out = { ...base, error: r.model.unsupported };
+    else out = { ...base, fp: await fingerprint(r.model, set) };
+  } catch (e) {
+    out = { ref, id, sha: r?.info.sha ?? rev, declared: r?.info.declared ?? [], kind: 'error', error: String((e as Error).message ?? e) };
+  }
+  // only cache pinned-content results (errors that look transient are not cached)
+  if (!(out.error && /HTTP (429|5\d\d)|fetch failed|ECONN|timeout/i.test(out.error)))
+    await writeFile(path, JSON.stringify({ ...out, fp: out.fp ? toJSON(out.fp) : undefined }));
+  return out;
+}
