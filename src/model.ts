@@ -7,7 +7,7 @@ import { parseGguf, readGgufRows, type GgufFile, type GgufTensor } from './gguf.
 import { TYPE_NAME, isSupported, rowBytes } from './quant.ts';
 import { readTorchRows, type TorchFile } from './torchzip.ts';
 
-export type Role = 'down' | 'o' | 'v' | 'up' | 'gate' | 'down_sh' | 'down_e0' | 'o_lin' | 'o_b';
+export type Role = 'down' | 'o' | 'v' | 'q' | 'up' | 'gate' | 'down_sh' | 'down_e0' | 'o_lin' | 'o_b';
 
 export interface TensorView {
   rows: number;
@@ -36,13 +36,14 @@ const HF_ROLE: [RegExp, Role][] = [
   [/^(mlp\.down_proj|mlp\.dense_4h_to_h|feed_forward\.w2|mlp\.fc2|ffn\.down_proj|mlp\.w2)\.weight$/, 'down'],
   [/^(self_attn\.o_proj|attention\.dense|attn\.out_proj|self_attn\.dense|attention\.wo|attn\.o_proj|self_attention\.dense)\.weight$/, 'o'],
   [/^(self_attn\.v_proj|attention\.wv|attn\.v_proj)\.weight$/, 'v'],
+  [/^(self_attn\.q_proj|attention\.wq|attn\.q_proj)\.weight$/, 'q'],
   [/^(mlp\.up_proj|feed_forward\.w3|mlp\.w3)\.weight$/, 'up'],
   [/^(mlp\.gate_proj|feed_forward\.w1|mlp\.w1)\.weight$/, 'gate'],
   [/^mlp\.shared_experts?\.down_proj\.weight$/, 'down_sh'],
   [/^(mlp|block_sparse_moe)\.experts\.0\.(down_proj|w2)\.weight$/, 'down_e0'],
   [/^linear_attn\.out_proj\.weight$/, 'o_lin'],
 ];
-const GG_ROLE: Record<string, Role> = { ffn_down: 'down', attn_output: 'o', attn_v: 'v', ffn_up: 'up', ffn_gate: 'gate', ffn_down_shexp: 'down_sh', ffn_down_exps: 'down_e0', ssm_out: 'o_lin', attn_output_b: 'o_b' };
+const GG_ROLE: Record<string, Role> = { ffn_down: 'down', attn_output: 'o', attn_v: 'v', attn_q: 'q', ffn_up: 'up', ffn_gate: 'gate', ffn_down_shexp: 'down_sh', ffn_down_exps: 'down_e0', ssm_out: 'o_lin', attn_output_b: 'o_b' };
 const SKIP = /(vision|visual|audio|mm_projector|multi_modal|image|encoder\.|mtp|nextn|draft|dflash|eagle)/i;
 
 const LAYER_RE = /^(.*?)(?:^|\.)?(?:layers|h|blocks|block)\.(\d+)\.(.+)$/;

@@ -17,9 +17,9 @@ for (const r of rows) {
   const dl = Number(r.downloads) || 0;
   if (r.category === 'identical-to-declared') cands.push({ id: r.id, other: r.declared.split(':').slice(1).join(':'), kind: 'identical-to-declared', downloads: dl });
   else if (r.category === 'identical-to-other-upload') cands.push({ id: r.id, other: r.identicalTo.split('@')[0], kind: 'identical-to-other-upload', downloads: dl });
-  else if (r.category === 'undeclared-copy' && r.match) {
+  else if (r.category === 'matches-another-upload' && r.match) {
     const m = r.match.split('@')[0];
-    if (m.split('/')[0] !== r.id.split('/')[0] && stem(m) !== stem(r.id)) cands.push({ id: r.id, other: m, kind: 'undeclared-copy (renamed)', downloads: dl });
+    if (m.split('/')[0] !== r.id.split('/')[0] && stem(m) !== stem(r.id)) cands.push({ id: r.id, other: m, kind: 'matches another upload (different name)', downloads: dl });
   }
 }
 cands.sort((a, b) => b.downloads - a.downloads);

@@ -25,7 +25,7 @@ async function refsFor(sig: string): Promise<Ref[]> {
 }
 
 const BADGE: Record<string, [string, string]> = {
-  exact: ['same checkpoint (at the probed slices)', 'ok'], ambiguous: ['same family, sibling not separable', 'warn'], derived: ['descends from, but modified:', 'info'],
+  exact: ['same checkpoint (at the probed slices)', 'ok'], ambiguous: ['same family, sibling not separable', 'warn'], derived: ['related to, but not the same as:', 'info'],
   merge: ['blend of two references', 'info'], unrelated: ['shares no weights with any reference', 'bad'], 'no-comparable-reference': ['no same-shape reference', 'muted'],
 };
 

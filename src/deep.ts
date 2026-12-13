@@ -6,7 +6,8 @@ import { canonicalize } from './fingerprint.ts';
 
 export interface LayerDiff { layer: number; role: string; dist: number; storage: [string, string] }
 
-const ROLES: Role[][] = [['o', 'o_lin', 'o_b'], ['down', 'down_sh', 'down_e0']];
+// o and down (what fingerprints use), plus v and q: LoRA adapters commonly touch only q_proj/v_proj.
+const ROLES: Role[][] = [['o', 'o_lin', 'o_b'], ['down', 'down_sh', 'down_e0'], ['v'], ['q']];
 
 export async function deepCompare(a: Model, b: Model, rows = 8): Promise<LayerDiff[]> {
   const out: LayerDiff[] = [];
@@ -16,7 +17,8 @@ export async function deepCompare(a: Model, b: Model, rows = 8): Promise<LayerDi
     for (const alts of ROLES) {
       // llama.cpp reorders the head layout of linear-attention output projections (ssm_out), so that
       // tensor is only comparable between files of the same format
-      const role = alts.find((r) => (r !== 'o_lin' || a.format === b.format) && a.tensors.has(`L${l}.${r}`) && b.tensors.has(`L${l}.${r}`));
+      // llama.cpp also permutes q rows for RoPE, so q is compared only within one format
+      const role = alts.find((r) => ((r !== 'o_lin' && r !== 'q') || a.format === b.format) && a.tensors.has(`L${l}.${r}`) && b.tensors.has(`L${l}.${r}`));
       if (!role) continue;
       const ta = a.tensors.get(`L${l}.${role}`)!, tb = b.tensors.get(`L${l}.${role}`)!;
       if (ta.rows !== tb.rows || ta.cols !== tb.cols) continue;

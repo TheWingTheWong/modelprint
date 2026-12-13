@@ -122,9 +122,9 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     row.z = Number.isFinite(v.z) ? +v.z.toFixed(1) : '';
     if (refIds.has(r.id)) { row.category = 'reference'; continue; }
     if (!primary) {
-      if (v.status === 'exact' || (v.status === 'ambiguous' && !v.lossyPair)) row.category = 'undeclared-copy';
-      else if (v.status === 'ambiguous') row.category = 'undeclared-derivative';
-      else if (v.status === 'derived' || v.status === 'merge') row.category = 'undeclared-derivative';
+      if (v.status === 'exact' || (v.status === 'ambiguous' && !v.lossyPair)) row.category = 'matches-another-upload';
+      else if (v.status === 'ambiguous') row.category = 'related-to-another-upload';
+      else if (v.status === 'derived' || v.status === 'merge') row.category = 'related-to-another-upload';
       else if (v.status === 'unrelated') row.category = 'original-or-unreferenced';
       else row.category = 'no-comparable-reference';
       continue;
@@ -153,9 +153,9 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     row.group = primary.relation === 'quantized' ? 'repack' : 'fine-tune';
   }
   // re-check every flagged row with the disjoint probe set B
-  const FLAG = new Set(['family-mismatch', 'identical-to-other-upload', 'modified', 'identical-to-declared', 'undeclared-copy', 'undeclared-derivative']);
+  const FLAG = new Set(['family-mismatch', 'identical-to-other-upload', 'modified', 'identical-to-declared', 'matches-another-upload', 'related-to-another-upload']);
   await pool(rows.filter((x) => FLAG.has(x.category)), 4, async (row) => {
-    const other = row.category.startsWith('undeclared') ? row.match.split('@')[0] : row.declared.split(':').slice(1).join(':');
+    const other = row.category.endsWith('another-upload') && !row.declared ? row.match.split('@')[0] : row.declared.split(':').slice(1).join(':');
     const otherId = fps.get(other)?.mirror?.id ?? other;
     const [a, b] = await Promise.all([cachedFingerprint(row.id, 'B'), cachedFingerprint(otherId, 'B')]);
     if (a.fp && b.fp) { const c = compare(a.fp, b.fp); row.recheckCos = c.comparable ? +c.median.toFixed(5) : 'n/a'; }
