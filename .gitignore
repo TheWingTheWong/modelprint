@@ -1,0 +1,8 @@
+node_modules/
+.publish.json
+.cache/
+work/
+*.gguf
+*.safetensors
+.DS_Store
+web/dist/

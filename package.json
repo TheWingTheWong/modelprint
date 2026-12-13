@@ -1,0 +1,13 @@
+{
+  "name": "modelprint",
+  "version": "0.1.0",
+  "description": "Which weights does an open-model upload really descend from? Weight-level lineage from a few MB of HTTP range reads, through GGUF quantization.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "modelprint": "./cli.ts" },
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test test/",
+    "build:web": "node web/build.ts"
+  }
+}
