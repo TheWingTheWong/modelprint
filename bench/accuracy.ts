@@ -50,13 +50,18 @@ const NULL_GROUPS: { split: 'tune' | 'test'; why: string; groups: string[][] }[]
   { split: 'tune', why: 'Qwen2 vs Qwen2.5 1.5B', groups: [['Qwen/Qwen2-1.5B', 'Qwen/Qwen2-1.5B-Instruct'], ['Qwen/Qwen2.5-1.5B', 'Qwen/Qwen2.5-1.5B-Instruct', 'Qwen/Qwen2.5-Math-1.5B']] },
   { split: 'tune', why: 'SmolLM vs SmolLM2 (SmolLM2 paper: trained from scratch)', groups: [['HuggingFaceTB/SmolLM-135M', 'HuggingFaceTB/SmolLM-135M-Instruct'], ['HuggingFaceTB/SmolLM2-135M', 'HuggingFaceTB/SmolLM2-135M-Instruct']] },
   { split: 'tune', why: 'SmolLM vs SmolLM2 360M', groups: [['HuggingFaceTB/SmolLM-360M', 'HuggingFaceTB/SmolLM-360M-Instruct'], ['HuggingFaceTB/SmolLM2-360M', 'HuggingFaceTB/SmolLM2-360M-Instruct']] },
-  { split: 'test', why: 'PolyPythias: independent seeds (weight init + data order), 160M', groups: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => [`EleutherAI/pythia-160m-seed${s}`]) },
-  { split: 'test', why: 'PolyPythias: independent seeds, 70M', groups: [1, 2, 3, 4, 5].map((s) => [`EleutherAI/pythia-70m-seed${s}`]) },
-  { split: 'test', why: 'PolyPythias: independent seeds, 410M', groups: [1, 2].map((s) => [`EleutherAI/pythia-410m-seed${s}`]) },
+  { split: 'test', why: 'PolyPythias: independent seeds (init + data order), 14m', groups: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => [`EleutherAI/pythia-14m-seed${s}`]) },
+  { split: 'test', why: 'PolyPythias: independent seeds (init + data order), 31m', groups: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => [`EleutherAI/pythia-31m-seed${s}`]) },
+  { split: 'test', why: 'PolyPythias: independent seeds (init + data order), 70m', groups: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => [`EleutherAI/pythia-70m-seed${s}`]) },
+  { split: 'test', why: 'PolyPythias: independent seeds (init + data order), 160m', groups: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => [`EleutherAI/pythia-160m-seed${s}`]) },
+  { split: 'test', why: 'PolyPythias: independent seeds (init + data order), 410m', groups: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => [`EleutherAI/pythia-410m-seed${s}`]) },
   { split: 'test', why: 'OLMo-2-0425-1B lineage vs Meta Llama-3.2-1B (identical shapes, different labs)', groups: [[ST1, ING(3), `${OLMO}-Instruct`], ['unsloth/Llama-3.2-1B', 'unsloth/Llama-3.2-1B-Instruct']] },
 ];
 // Measured only (shared initialization, different data order): reported, never used as labels.
-const MEASURED: [string, string][] = [1, 2, 3].map((s) => [`EleutherAI/pythia-160m-data-seed${s}`, 'EleutherAI/pythia-160m']);
+const MEASURED: [string, string][] = [
+  ...[1, 2, 3].map((s) => [`EleutherAI/pythia-160m-data-seed${s}`, 'EleutherAI/pythia-160m'] as [string, string]),
+  ...[1, 2, 3].map((s) => [`EleutherAI/pythia-160m-weight-seed${s}`, 'EleutherAI/pythia-160m'] as [string, string]),
+];
 
 const fps = new Map<string, Ref>();
 async function fp(id: string): Promise<Ref | undefined> {
@@ -118,16 +123,20 @@ for (const o of own) {
   }
 }
 
-// 3 lineage
+// 3 lineage (the query's documented descendants are removed from the references: otherwise the nearest
+// checkpoint is often the query's own child, e.g. Coder -> Coder-Instruct)
+const desc = (id: string): string[] => LINEAGE.filter(([, p]) => p === id).flatMap(([c]) => [c, ...desc(c)]);
 for (const [child, parent] of LINEAGE) {
   const q = await fp(child), p = await fp(parent);
   if (!q || !p) continue;
-  const refs = refsAll.filter((r) => r.id !== child && !sameCheckpoint(r.fp, q.fp));
+  const drop = new Set([child, ...desc(child)]);
+  const refs = refsAll.filter((r) => !drop.has(r.id) && !sameCheckpoint(r.fp, q.fp));
   const v = identify(q.fp, refs);
   const best = v.best?.ref.id ?? '';
   const ok = (v.status === 'derived' || v.status === 'exact' || v.status === 'merge') && best === parent;
   const fam = v.status !== 'unrelated' && v.status !== 'no-comparable-reference' && compare(q.fp, p.fp).median >= 0.1;
-  cases.push({ section: 'lineage', split: split(child), query: child, truth: parent, status: v.status, best, correct: ok, safe: fam, cos: compare(q.fp, p.fp).median });
+  const sibling = !ok && LINEAGE.some(([c, pp]) => c === best && pp === parent);
+  cases.push({ section: 'lineage', split: split(child), query: child, truth: parent, status: v.status, best, correct: ok, safe: fam, cos: compare(q.fp, p.fp).median, ...(sibling ? { note: 'nearest is a sibling trained from the same parent' } : {}) } as Case);
 }
 
 // 4 nulls
