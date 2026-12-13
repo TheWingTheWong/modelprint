@@ -23,6 +23,11 @@ for (const r of rows) {
   }
 }
 cands.sort((a, b) => b.downloads - a.downloads);
+{ // one entry per unordered pair
+  const seen = new Set<string>();
+  for (let i = cands.length - 1; i >= 0; i--) { const k = [cands[i].id, cands[i].other].sort().join('|'); if (seen.has(k)) cands.splice(i, 1); else seen.add(k); }
+  cands.sort((a, b) => b.downloads - a.downloads);
+}
 const N = Number(process.argv[2] ?? 40);
 const out: string[] = ['id,other,kind,downloads,slices,maxDist,verdict,coverage,mb,fileA,fileB'];
 for (const c of cands.slice(0, N)) {

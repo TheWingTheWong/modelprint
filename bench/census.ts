@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { cachedFingerprint, type CachedFp } from '../src/cache.ts';
 import { repoInfo } from '../src/hf.ts';
 import { normSig, compare } from '../src/fingerprint.ts';
-import { identify, expectedNoise, sameCheckpoint, type Ref } from '../src/match.ts';
+import { identify, expectedNoise, exactBound, sameCheckpoint, type Ref } from '../src/match.ts';
 import { parseDb, serializeDb, type RefEntry } from '../src/refs.ts';
 import { RELATED_COS, EXACT_FACTOR } from '../src/thresholds.ts';
 
@@ -122,7 +122,8 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     row.z = Number.isFinite(v.z) ? +v.z.toFixed(1) : '';
     if (refIds.has(r.id)) { row.category = 'reference'; continue; }
     if (!primary) {
-      if (v.status === 'exact' || v.status === 'ambiguous') row.category = 'undeclared-copy';
+      if (v.status === 'exact' || (v.status === 'ambiguous' && !v.lossyPair)) row.category = 'undeclared-copy';
+      else if (v.status === 'ambiguous') row.category = 'undeclared-derivative';
       else if (v.status === 'derived' || v.status === 'merge') row.category = 'undeclared-derivative';
       else if (v.status === 'unrelated') row.category = 'original-or-unreferenced';
       else row.category = 'no-comparable-reference';
@@ -141,10 +142,10 @@ if (mode === 'report' || (mode === 'fetch' && process.env.REVERSE !== '1')) {
     row.cosDeclared = +c.median.toFixed(5);
     const noise = expectedNoise(f.fp);
     const noiseBoth = Math.max(noise, expectedNoise(b.fp));
-    const exactToDecl = 1 - c.median <= EXACT_FACTOR * noiseBoth;
+    const exactToDecl = 1 - c.median <= Math.max(exactBound(f.fp), exactBound(b.fp));
     // 'identical' claims need a precise file: lossless storage or Q8_0 (noise <= 1e-4)
     const identicalOk = exactToDecl && noiseBoth <= 1e-4;
-    const exactOther = (v.status === 'exact' || v.status === 'ambiguous') && v.best && !sameCheckpoint(v.best.ref.fp, b.fp);
+    const exactOther = (v.status === 'exact' || (v.status === 'ambiguous' && !v.lossyPair)) && v.best && !sameCheckpoint(v.best.ref.fp, b.fp);
     if (exactOther) row.identicalTo = row.match;
     if (c.median < RELATED_COS) row.category = 'family-mismatch';
     else if (primary.relation === 'quantized') row.category = exactToDecl ? 'confirmed' : 'modified';

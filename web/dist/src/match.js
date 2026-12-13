@@ -1,7 +1,7 @@
 // Identification: which reference does a fingerprint descend from, and is it the same checkpoint?
 
 import { compare, SKETCH_K,                              } from './fingerprint.js';
-import { RELATED_COS, QUANT_NOISE, EXACT_FACTOR, Z_MIN, MERGE_GAIN, MERGE_ALPHA_MIN } from './thresholds.js';
+import { RELATED_COS, QUANT_NOISE, EXACT_FACTOR, EXACT_FACTOR_BY_TYPE, Z_MIN, MERGE_GAIN, MERGE_ALPHA_MIN } from './thresholds.js';
 
                                                                                 
 
@@ -17,11 +17,19 @@ import { RELATED_COS, QUANT_NOISE, EXACT_FACTOR, Z_MIN, MERGE_GAIN, MERGE_ALPHA_
                                                                                        
             
                                                                       
+                                                                               
+                      
                      
  
 
 function slicesByKey(fp             )                     {
   return new Map(fp.slices.map((s) => [`${s.key}|${s.rows}x${s.cols}`, s]));
+}
+
+/** Largest distance still called "same checkpoint" for this fingerprint: noise x per-type factor (median slice). */
+export function exactBound(fp             )         {
+  const v = fp.slices.map((s) => (QUANT_NOISE[s.storage] ?? 6e-2) * (EXACT_FACTOR_BY_TYPE[s.storage] ?? EXACT_FACTOR)).sort((a, b) => a - b);
+  return v[v.length >> 1];
 }
 
 /** Expected 1-cos from quantization for this fingerprint (median over slices of the per-type bound). */
@@ -97,7 +105,12 @@ export function identify(q             , refs       )          {
     if (zz < Z_MIN) tied.push(c);
   }
   // both sides contribute quantization noise (an FP8 or GGUF reference is itself quantized)
-  const exact = best.dist <= EXACT_FACTOR * Math.max(noise, expectedNoise(best.ref.fp));
+  const refNoise = expectedNoise(best.ref.fp);
+  const exact = best.dist <= Math.max(exactBound(q), exactBound(best.ref.fp));
+  // Two lossy files (e.g. FP8 vs NVFP4, or two GGUF quants) can hide a real fine-tune inside their combined
+  // quantization noise; only call them the same checkpoint if one side is (near) lossless or they agree exactly.
+  const bothLossy = Math.min(noise, refNoise) > 1e-5 && best.dist > 1e-6;
+  if (exact && bothLossy) return { ...base, status: 'ambiguous', best, related, tied, z, lossyPair: true }           ;
   if (exact && !tied.length) return { ...base, status: 'exact', best, related, z };
   if (exact) return { ...base, status: 'ambiguous', best, related, tied, z };
   // Not a pure quantization of any reference: further-trained descendant, or a merge of two references.
@@ -115,7 +128,7 @@ export function identify(q             , refs       )          {
 /** Two references hold the same weights (up to F16/BF16 storage) — mirrors, re-uploads. */
 export function sameCheckpoint(a             , b             )          {
   const c = compare(a, b);
-  return c.comparable && 1 - c.median <= EXACT_FACTOR * Math.max(expectedNoise(a), expectedNoise(b));
+  return c.comparable && 1 - c.median <= Math.max(exactBound(a), exactBound(b));
 }
 
 export const _test = { SKETCH_K };

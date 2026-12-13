@@ -8,7 +8,7 @@ export const RELATED_COS = 0.1;
 /** Upper bound of per-slice (1 - cos) between a file and its own source, by storage type,
  *  measured on own llama-quantize outputs (max over slices, rounded up). */
 export const QUANT_NOISE: Record<string, number> = {
-  F32: 2e-6, F16: 2e-6, BF16: 2e-6, F8_E4M3: 4e-4, // FP8 vs its BF16 source; measured 3.3-3.4e-4 on Qwen3 *-FP8 releases
+  F32: 2e-6, F16: 2e-6, BF16: 2e-6, F8_E4M3: 3.4e-4, // FP8 vs its BF16 source; measured 3.3-3.4e-4 on Qwen3 *-FP8 releases
   Q8_0: 2.5e-5, Q6_K: 2.5e-4, Q5_K: 1e-3, Q5_1: 1e-3, Q5_0: 1.4e-3,
   IQ4_NL: 3.6e-3, IQ4_XS: 4e-3, Q4_K: 3.8e-3, Q4_1: 5e-3, Q4_0: 6e-3,
   Q3_K: 1.7e-2, Q2_K: 6e-2,
@@ -17,6 +17,9 @@ export const QUANT_NOISE: Record<string, number> = {
 /** A file is "the same checkpoint" as a reference if its median slice distance is within this
  *  factor of the expected quantization noise for its storage types. */
 export const EXACT_FACTOR = 3;
+
+/** Storage types whose quantization noise is narrow and well measured get a tighter factor. */
+export const EXACT_FACTOR_BY_TYPE: Record<string, number> = { F8_E4M3: 1.5 };
 
 /** Required separation (in standard errors) of the sibling projection test. */
 export const Z_MIN = 4;

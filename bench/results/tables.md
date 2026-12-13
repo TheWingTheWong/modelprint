@@ -52,19 +52,19 @@ gold repos verified: 43 of 71 checked (saidutta69/SmolLM2-135M-Instruct-heretic,
 |---|---|
 | confirmed | 650 |
 | unsupported | 569 |
-| undeclared-derivative | 187 |
+| undeclared-derivative | 195 |
 | unverifiable | 111 |
-| undeclared-copy | 101 |
-| modified | 89 |
+| undeclared-copy | 93 |
+| modified | 90 |
 | no-comparable-reference | 79 |
 | original-or-unreferenced | 57 |
 | identical-to-declared | 41 |
 | shape-differs | 34 |
 | reference | 31 |
-| identical-to-other-upload | 15 |
+| identical-to-other-upload | 14 |
 | family-mismatch | 6 |
 | adapter-only | 1 |
 
-{"repack":{"confirmed":548,"modified":89,"family-mismatch":6},"fine-tune":{"confirmed":102,"identical-to-declared":41,"identical-to-other-upload":15}}
+{"repack":{"confirmed":547,"modified":90,"family-mismatch":6},"fine-tune":{"confirmed":103,"identical-to-declared":41,"identical-to-other-upload":14}}
 {"no text-decoder layers (audio/image/ASR model or unknown architecture)":268,"unsupported GGML type":22,"no readable weight files":26,"int-packed weights (GPTQ/AWQ/bitsandbytes)":150,"gated or private":55,"other":6,"MoE without recognizable attention/shared-expert tensors":43}
 {"p10":0.861696,"p50":3.145728,"p90":7.471104,"max":19.6608}

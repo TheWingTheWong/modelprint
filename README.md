@@ -51,7 +51,8 @@ Real output (`node cli.ts id XCurOS/XCurOS0.1-8B-Instruct allenai/OLMo-2-0425-1B
 ```
 XCurOS/XCurOS0.1-8B-Instruct@fbf1185  [safetensors, 8.7 MB read]
   verdict: exact
-  Same checkpoint as Qwen/Qwen2.5-7B-Instruct@a09a354: distance <1e-6 is within quantization noise (2.0e-6), and every related sibling is ruled out by >= 4871.6 standard errors.
+  Same checkpoint as Qwen/Qwen2.5-7B-Instruct@a09a354 at all probed slices: distance <1e-6 is within quantization noise (2.0e-6), and every related sibling is ruled out by >= 4871.6 standard errors.
+  Probe-level verdict: an edit confined to a few layers can sit between probes; `modelprint deep` checks every layer.
   Related references: Qwen/Qwen2.5-7B-Instruct (1.000), Qwen/Qwen2.5-7B (1.000), nvidia/audio-flamingo-3-hf (0.997), Qwen/Qwen2.5-Omni-7B (0.949), Qwen/Qwen-Image-Edit-2511 (0.865), Qwen/Qwen-Image-2512 (0.865)
 
 allenai/OLMo-2-0425-1B@a1847df  [safetensors, 7.9 MB read]
@@ -80,7 +81,7 @@ It matters at inference. Scored against logits of the official safetensors on th
 
 | file | mean KL divergence | same top token | perplexity ratio |
 |---|---|---|---|
-| my Q8_0 of the safetensors | 0.00072 | 98.1% | |
+| my Q8_0 of the safetensors | 0.00072 | 98.1% | 1.0004 ± 0.0004 |
 | **Qwen's official fp16 GGUF** | **0.0227** | **90.4%** | 1.028 ± 0.002 |
 | my Q4_K_M of the safetensors | 0.0279 | 89.3% | 1.026 ± 0.003 |
 
@@ -178,6 +179,9 @@ before the test families were scored.
 | independent runs, tuning | 18 | 18 | 0 | 0 | "unrelated" |
 | independent runs, held-out | 50 | 50 | 0 | 0 | "unrelated" |
 
+The null rows count models queried against every independent run of the same shape; the
+corresponding pairs number 20 (tuning) and 186 (held out), shown in the chart below.
+
 "Safe abstain" means the verdict was *ambiguous*: modelprint said it could not separate two siblings at
 that precision. The 12 are 1- to 3-bit files (IQ1, IQ2, IQ3_XXS, Q2_K_S) of Qwen2.5-1.5B-Instruct,
 whose base and Instruct differ by only 1e-4. Another 30 gold files were not scored and are counted
@@ -193,9 +197,15 @@ siblings share most of their training.
 Gold labels: of 71 third-party GGUF repos declaring one of my 9 parents, 43 had a Q8_0 file
 bit-identical to my own conversion and became gold. The other 28 are listed in
 `bench/results/accuracy.json` (`goldLog`) with modelprint's verdict on their Q8_0 file where they
-have one: the "heretic" and "abliterated" variants come out as derived from the parent, SakanaAI's
-TinySwallow as derived from Qwen2.5-1.5B-Instruct, and Qwen's own 0.5B and 1.5B GGUFs as derived, as
-in Findings.
+have one. Of the 12 with a Q8_0 file that is not bit-identical: 9 are called derived from the parent
+(the "heretic" and "abliterated" variants of SmolLM2-135M, Qwen2.5-0.5B, TinyLlama, OLMo-2 and
+Llama-3.2-3B, SakanaAI's TinySwallow, and Qwen's own 0.5B and 1.5B GGUFs, as in Findings), 1 has no
+same-shape reference, and 2 are called the same checkpoint as the parent:
+`saidutta69/SmolLM2-360M-Instruct-heretic` and `QuantFactory/Llama3.2-3B-Enigma-GGUF` (a fine-tune by
+name). `modelprint deep` finds the Enigma file within Q8_0 noise of Llama-3.2-3B-Instruct in all 56
+layer slices. So either those uploads contain the parent's weights, or their changes are smaller than
+Q8_0 rounding; from these files nobody can tell which, and modelprint's "same checkpoint" means
+exactly that. They show the limit of the benchmark too: gold files are, by construction, unmodified.
 
 The per-type breakdown is in `bench/results/tables.md`. Not supported: the ARM-interleaved
 Q4_0_4_4/Q4_0_4_8/Q4_0_8_8 repacks, MXFP4 and the ternary TQ1_0/TQ2_0 types; files in those formats
@@ -204,7 +214,8 @@ are counted as unsupported in every table, never silently dropped.
 One caveat the data forced: PolyPythia runs that share *either* the initialization *or* the data order
 with `pythia-160m` (its `data-seed` and `weight-seed` variants) land at cosine 0.10 to 0.15, right at
 the threshold. A weak "related" verdict (cosine below about 0.2) therefore means shared training
-history, not necessarily copied weights; every finding in this README is at 0.99 or above.
+history, not necessarily copied weights; every "same checkpoint" or "derived" finding in this README is at 0.99 or above (the OLMo finding
+is the opposite case, cosine 0.004).
 
 ![own quantizations](assets/siblings.svg)
 
@@ -223,9 +234,9 @@ other 715 are counted below, not dropped.
 
 | what the card declares | checked | verdict |
 |---|---|---|
-| a quantization of X (GGUF and similar repacks) | 643 of 1,126 | **548** plain conversions of X; **89** related to X but changed beyond quantization noise (74 of them openly named uncensored/abliterated/merged variants that tagged themselves as quantizations); 6 rotated ternary requants that cannot be checked (see Limitations) |
-| a fine-tune, merge or adapter of X | 158 of 259 | **102** share X's weights and differ from it; **41** within quantization noise of X at the six probes; 15 within noise of a different upload |
-| no base model | 424 of 586 | 101 within noise of another upload, 187 derived from one, 57 match nothing in the pool, 79 have no same-shape reference |
+| a quantization of X (GGUF and similar repacks) | 643 of 1,126 | **547** plain conversions of X; **90** related to X but changed beyond quantization noise (69 of them openly named uncensored/abliterated/merged variants that tagged themselves as quantizations); 6 rotated ternary requants that cannot be checked (see Limitations) |
+| a fine-tune, merge or adapter of X | 158 of 259 | **103** share X's weights and differ from it; **41** within quantization noise of X at the six probes; 14 within noise of a different upload |
+| no base model | 424 of 586 | 93 within noise of another upload, 195 derived from one, 57 match nothing in the pool, 79 have no same-shape reference |
 | (the 31 curated references themselves) | 31 | excluded from verdicts |
 
 Not checked: 569 unsupported (268 audio, image, ASR or unknown architectures; 150 GPTQ/AWQ/bitsandbytes
@@ -233,12 +244,12 @@ int packs; 55 gated or private; 43 MoE layouts without recognizable tensors; 53 
 declared base could not be read, 34 whose declared base has a different shape (distilled from a teacher,
 or pruned), 1 adapter-only.
 
-The 41 / 15 / 101 "within noise" counts above are probe-level: six probes are enough to say "related"
+The 41 / 14 / 93 "within noise" counts above are probe-level: six probes are enough to say "related"
 but not "identical", because an abliteration that touches only some layers can sit between them. So
-the most-downloaded 40 of the 84 candidate "identical" pairs (test fixtures and placeholders
+the most-downloaded 39 distinct candidate "identical" pairs (test fixtures and placeholders
 excluded) were re-checked with `modelprint deep`, which reads every layer's attention-output and down
 projections (`node bench/audit.ts`, `bench/results/audit.csv`, 721 MB read). **16 are bit-identical in
-every layer, 4 are within quantization noise in every layer, and 20 differ in some layers.** The 20 are
+every layer, 4 are within quantization noise in every layer, and 19 differ in some layers.** The 19 are
 mostly "uncensored"/"abliterated" uploads that looked identical at the probes and differ from their
 base in 2 to 17 layer slices, which is what those recipes do. Almost all of the 20 that hold up are
 benign: mirrors (unsloth, NousResearch, PrimeIntellect), official GGUFs of Qwen's embedding models,
@@ -264,7 +275,13 @@ consistently across all layers produces a functionally identical model with diff
 ## Limitations
 
 - Only decoder-only transformers with recognizable layer names. Mixture-of-experts models are
-  fingerprinted from their attention output projections only.
+  fingerprinted from attention output projections and the shared expert (or expert 0); routed experts
+  are not read, so a change confined to routed experts (expert pruning, NVFP4 requantization of
+  experts) is invisible.
+- "Same checkpoint" is a probe-level verdict and means *indistinguishable at this file's precision*.
+  A fine-tune smaller than the quantization noise of the file cannot be seen in that file by modelprint
+  or anyone else; when both files are quantized (FP8 vs NVFP4, GGUF vs GGUF) modelprint says ambiguous
+  instead of same. `modelprint deep` checks every layer.
 - Structural derivations (width pruning such as Minitron, depth up-scaling such as SOLAR) change the
   shapes, so those files are reported as having no comparable reference.
 - Rotation-based quantization (Hadamard or learned rotations applied before quantizing, as in QuaRot,
